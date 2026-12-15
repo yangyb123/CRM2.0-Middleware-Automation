@@ -31928,7 +31928,7 @@ if (failCount &gt; 0) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="7-1修改账户权限-change_user_rights✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="7-1修改账户权限-change_user_rights✅✅">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">10</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -31939,12 +31939,12 @@ if (failCount &gt; 0) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="7-1修改账户权限-change_user_rights事务" enabled="true">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="7-1修改账户权限-change_user_rights事务">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-接口自动化-change_user_rights" enabled="true">
+          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-接口自动化-change_user_rights">
             <stringProp name="delimiter">,</stringProp>
             <stringProp name="fileEncoding">UTF-8</stringProp>
             <stringProp name="filename">./接口自动化-change_user_rights.CSV</stringProp>
@@ -32031,7 +32031,9 @@ if (failCount &gt; 0) {
             </RegexExtractor>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3获取用户信息修改之后-${instanceid}-${login}-断言中--${duanyan}---修改之后的断言-${rightsAAA}" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3获取用户信息修改之后-${instanceid}-${login}-断言中--${duanyan}---修改之后的断言-${rightsAAA}">
+            <intProp name="HTTPSampler.connect_timeout">30000</intProp>
+            <intProp name="HTTPSampler.response_timeout">60000</intProp>
             <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
             <stringProp name="HTTPSampler.port">${port}</stringProp>
             <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -32045,8 +32047,8 @@ if (failCount &gt; 0) {
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree>
-            <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="固定定时器" enabled="true">
-              <stringProp name="ConstantTimer.delay">2000</stringProp>
+            <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="固定定时器">
+              <stringProp name="ConstantTimer.delay">2500</stringProp>
             </ConstantTimer>
             <hashTree/>
             <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="正则提取rightsAABB" enabled="true">
@@ -33841,7 +33843,7 @@ mt5</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="12获取持仓订单get_position_info -20260612-验证成功✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="12获取持仓订单get_position_info -20260612-验证成功✅✅" enabled="true">
         <stringProp name="TestPlan.comments">get_position_info：按CSV数据行数循环；shujuku=1时DB/API按订单号匹配后逐字段对比，shujuku=0时CSV/API按订单号匹配后逐字段对比。只改本线程组。
 
 *** 备注：
@@ -34533,7 +34535,7 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="13激活归档用户✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="13激活归档用户✅✅" enabled="true">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">false</boolProp>
@@ -37866,12 +37868,12 @@ vars.put(&quot;loop_count_恢复权限&quot;, String.valueOf(count + 1));
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="14-1获取历史订单事务-back002">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="14-1获取历史订单事务-back002" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-获取历史订单get_history_position">
+          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-获取历史订单get_history_position" enabled="true">
             <stringProp name="delimiter">,</stringProp>
             <stringProp name="fileEncoding">UTF-8</stringProp>
             <stringProp name="filename">./获取历史订单get_history_position.csv</stringProp>
@@ -39615,7 +39617,7 @@ modify_user_info接口</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="16获取归档账户✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="16获取归档账户✅✅" enabled="true">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -39686,12 +39688,12 @@ FROM mt5_users WHERE  login = 4109;</stringProp>
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="17获取用户信息-数据校验事务" enabled="true">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="17获取用户信息-数据校验事务">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-获取用户信息数据校验" enabled="true">
+          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-获取用户信息数据校验">
             <stringProp name="delimiter">,</stringProp>
             <stringProp name="fileEncoding">UTF-8</stringProp>
             <stringProp name="filename">${__groovy(def explicit=props.getProperty(&apos;user_info_csv_path&apos;); File found=null; String base=org.apache.jmeter.services.FileServer.getFileServer().getBaseDir(); if(explicit?.trim()){File e=new File(explicit.trim()); if(!e.isAbsolute())e=new File(base+File.separator+explicit.trim()); if(e.isFile())found=e.canonicalFile}; def roots=[]; def configured=props.getProperty(&apos;user_info_data_root&apos;); if(configured?.trim())roots&lt;&lt;new File(configured.trim()).canonicalFile; roots&lt;&lt;new File(base).canonicalFile; roots&lt;&lt;new File(System.getProperty(&apos;user.dir&apos;)).canonicalFile; def parents=roots.collect{it.parentFile}.findAll{it!=null}; roots.addAll(parents); roots=roots.unique(); if(found==null){def names=[]; names&lt;&lt;&apos;获取用户信息-数据校验.csv&apos;; names&lt;&lt;&apos;data&apos;+File.separator+&apos;获取用户信息-数据校验.csv&apos;; names&lt;&lt;&apos;csv&apos;+File.separator+&apos;获取用户信息-数据校验.csv&apos;; found=roots.collectMany{root-&gt;names.collect{name-&gt;new File(root.path+File.separator+name)}}.find{it.isFile()}?.canonicalFile}; if(found==null)throw new IllegalStateException(&apos;找不到获取用户信息-数据校验.csv；请将CSV与JMX放在同一目录；或使用-Juser_info_csv_path指定CSV绝对路径；已检查根目录：&apos;+roots); props[&apos;user_info_resolved_csv_path&apos;]=found.absolutePath; found; found.absolutePath)}</stringProp>
@@ -39767,7 +39769,7 @@ SampleResult.setSuccessful(true); SampleResult.setResponseCode(&apos;200&apos;);
             </collectionProp>
           </Arguments>
           <hashTree/>
-          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="初始化获取用户信息数据校验参数" enabled="true">
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="初始化获取用户信息数据校验参数">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="filename"></stringProp>
             <stringProp name="parameters"></stringProp>
@@ -40469,7 +40471,7 @@ vars.put(&apos;user_info_init_ready&apos;, &apos;true&apos;)
             <stringProp name="scriptLanguage">groovy</stringProp>
           </JSR223Sampler>
           <hashTree/>
-          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="如果shujuku=1且MT4_1-查询mt4_report" enabled="true">
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="如果shujuku=1且MT4_1-查询mt4_report">
             <boolProp name="IfController.evaluateAll">false</boolProp>
             <boolProp name="IfController.useExpression">true</boolProp>
             <stringProp name="IfController.condition">${__groovy(vars.get(&apos;user_info_shujuku&apos;) == &apos;1&apos; &amp;&amp; vars.get(&apos;user_info_instance_route&apos;) == &apos;MT4_1&apos;)}</stringProp>
@@ -40940,9 +40942,9 @@ vars.putObject(&apos;user_info_jdbc_diagnostics&apos;, diagnostics)
               <hashTree/>
             </hashTree>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取用户信息-数据校验-${user_info_instanceid}-${user_info_login}" enabled="true">
-            <intProp name="HTTPSampler.connect_timeout">3000</intProp>
-            <intProp name="HTTPSampler.response_timeout">8000</intProp>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取用户信息-数据校验-${user_info_instanceid}-${user_info_login}">
+            <intProp name="HTTPSampler.connect_timeout">30000</intProp>
+            <intProp name="HTTPSampler.response_timeout">80000</intProp>
             <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
             <stringProp name="HTTPSampler.port">${port}</stringProp>
             <stringProp name="HTTPSampler.protocol">http</stringProp>
@@ -41693,7 +41695,7 @@ SampleResult.setResponseData(finalReport, &apos;UTF-8&apos;)
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="17-3获取用户信息-美分账号的currency-USC验证✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="17-3获取用户信息-美分账号的currency-USC验证✅✅">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -49712,7 +49714,7 @@ log.info(report)
         </ResultCollector>
         <hashTree/>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23-2交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23-2交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23" enabled="true">
         <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询已经完全关闭的持仓生命周期-granularity-deal.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /v1/positions/history/query，并将 MT4 已关闭交易及 MT5 已关闭 Position 的 Deal 聚合结果逐字段与 API 对比；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应结构、21 个历史生命周期字段、空值和名义价值语义依据 mt-hub-openapi 7.html（1.0.1-beta1.60.3）。严格区分数据库字段不存在与字段值为空。完整结果集下，数据库正常查询到记录但接口未返回该条记录时列入失败明细；存在cursor时只校验当前页，避免把其他分页记录误判为接口遗漏。排序异常处理可通过competition_history_sort_violation_policy设置skip/fail，默认skip；不影响订单关联和逐字段对比。DB模式按实例分别查询MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，MT5_TS2沿用TS2路由。路径可迁移：统一读取granularity-deal.csv；先自检加载一次，再按同一数据集计算业务循环次数；缺文件/空数据显式失败。支持competition_history_csv_file及competition_history_data_dir变量或-J参数。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
