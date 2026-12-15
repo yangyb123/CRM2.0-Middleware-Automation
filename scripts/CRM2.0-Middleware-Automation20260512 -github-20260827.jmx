@@ -25520,6 +25520,1187 @@ if (!failures.isEmpty()) {
           </hashTree>
         </hashTree>
       </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！14-1获取历史订单事务-back001- 删除" enabled="false">
+        <intProp name="ThreadGroup.num_threads">1</intProp>
+        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="循环控制器">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="！！14-1获取历史订单事务" enabled="true">
+          <boolProp name="TransactionController.parent">true</boolProp>
+          <boolProp name="TransactionController.includeTimers">true</boolProp>
+        </TransactionController>
+        <hashTree>
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="获取历史订单" enabled="true">
+            <stringProp name="LoopController.loops">4</stringProp>
+          </LoopController>
+          <hashTree>
+            <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="控制比对字段（跳过不参与比对的字段）" enabled="true">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="skip_history_fields" elementType="Argument">
+                  <stringProp name="Argument.name">skip_history_fields</stringProp>
+                  <stringProp name="Argument.value">Action,PriceOpen,Profit,timestamp,expiration,PriceCurrent</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <stringProp name="Argument.desc">填写跳过比对的字段名，多个用英文逗号分隔。如：timestamp,expiration</stringProp>
+                </elementProp>
+                <elementProp name="skip_csv" elementType="Argument">
+                  <stringProp name="Argument.name">skip_csv</stringProp>
+                  <stringProp name="Argument.value"></stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <stringProp name="Argument.desc">CSV断言跳过比对的字段，多个用英文逗号分隔。当DB比对失败降级到CSV断言时生效，如：Action,PriceOpen</stringProp>
+                </elementProp>
+              </collectionProp>
+            </Arguments>
+            <hashTree/>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取历史 ${instanceid_val} ${login_val} " enabled="true">
+              <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
+              <stringProp name="HTTPSampler.port">${port}</stringProp>
+              <stringProp name="HTTPSampler.protocol">http</stringProp>
+              <stringProp name="HTTPSampler.path">crm20/get_history_position?instanceid=${instanceid_val}&amp;login=${login_val}&amp;from=1780282092&amp;to=1827629292</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="用户定义的变量">
+                <collectionProp name="Arguments.arguments"/>
+              </elementProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <BeanShellPreProcessor guiclass="TestBeanGUI" testclass="BeanShellPreProcessor" testname="根据MT类型获取对应的MT账号" enabled="true">
+                <boolProp name="resetInterpreter">false</boolProp>
+                <stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp>
+                <stringProp name="script">String countStr = vars.get(&quot;loop_count_获取历史&quot;);
+int count = (countStr == null) ? 0 : Integer.parseInt(countStr);
+
+// 首次迭代时从CSV读取账号并去重
+String csvLoaded = vars.get(&quot;history_csv_logins_loaded&quot;);
+if (csvLoaded == null || !csvLoaded.equals(&quot;true&quot;)) {
+    String baseDir = org.apache.jmeter.services.FileServer.getFileServer().getBaseDir();
+
+    // 读取MT5账号（Login列去重）
+    java.util.Set mt5Logins = new java.util.LinkedHashSet();
+    try {
+        java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(baseDir + &quot;/MT5_get_history_position.csv&quot;), &quot;UTF-8&quot;));
+        String header = br.readLine();
+        if (header != null &amp;&amp; header.startsWith(&quot;\uFEFF&quot;)) header = header.substring(1);
+        String[] headers = header.split(&quot;,&quot;);
+        int loginIdx = -1;
+        for (int i = 0; i &lt; headers.length; i++) {
+            if (headers[i].trim().equalsIgnoreCase(&quot;Login&quot;)) { loginIdx = i; break; }
+        }
+        if (loginIdx &gt;= 0) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split(&quot;,&quot;, -1);
+                if (loginIdx &lt; parts.length &amp;&amp; !parts[loginIdx].trim().isEmpty()) {
+                    mt5Logins.add(parts[loginIdx].trim());
+                }
+            }
+        }
+        br.close();
+    } catch (Exception e) {
+        log.warn(&quot;读取MT5历史订单CSV失败: &quot; + e.getMessage());
+    }
+
+    // 读取MT4账号（login列去重）
+    java.util.Set mt4Logins = new java.util.LinkedHashSet();
+    try {
+        java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(baseDir + &quot;/MT4_get_history_position.csv&quot;), &quot;UTF-8&quot;));
+        String header = br.readLine();
+        if (header != null &amp;&amp; header.startsWith(&quot;\uFEFF&quot;)) header = header.substring(1);
+        String[] headers = header.split(&quot;,&quot;);
+        int loginIdx = -1;
+        for (int i = 0; i &lt; headers.length; i++) {
+            if (headers[i].trim().equalsIgnoreCase(&quot;login&quot;)) { loginIdx = i; break; }
+        }
+        if (loginIdx &gt;= 0) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split(&quot;,&quot;, -1);
+                if (loginIdx &lt; parts.length &amp;&amp; !parts[loginIdx].trim().isEmpty()) {
+                    mt4Logins.add(parts[loginIdx].trim());
+                }
+            }
+        }
+        br.close();
+    } catch (Exception e) {
+        log.warn(&quot;读取MT4历史订单CSV失败: &quot; + e.getMessage());
+    }
+
+    java.util.List mt5List = new java.util.ArrayList(mt5Logins);
+    java.util.List mt4List = new java.util.ArrayList(mt4Logins);
+
+    vars.put(&quot;login51&quot;, mt5List.size() &gt; 0 ? mt5List.get(0) : &quot;&quot;);
+    vars.put(&quot;login52&quot;, mt5List.size() &gt; 1 ? mt5List.get(1) : &quot;&quot;);
+    vars.put(&quot;login41&quot;, mt4List.size() &gt; 0 ? mt4List.get(0) : &quot;&quot;);
+    vars.put(&quot;login42&quot;, mt4List.size() &gt; 1 ? mt4List.get(1) : &quot;&quot;);
+
+    vars.put(&quot;history_csv_logins_loaded&quot;, &quot;true&quot;);
+}
+
+// 判断当前使用 MT4 还是 MT5
+if (count % 2 == 0) {
+    // 偶数轮 -&gt; MT5（0/2=0→51, 2/2=1→52）
+    int mt5Idx = count / 2;
+    vars.put(&quot;login_val&quot;, vars.get(&quot;login5&quot; + (mt5Idx + 1)));
+    vars.put(&quot;instanceid_val&quot;, vars.get(&quot;mt5instanceid&quot;));
+} else {
+    // 奇数轮 -&gt; MT4（1-1/2=0→41, 3-1/2=1→42）
+    int mt4Idx = (count - 1) / 2;
+    vars.put(&quot;login_val&quot;, vars.get(&quot;login4&quot; + (mt4Idx + 1)));
+    vars.put(&quot;instanceid_val&quot;, vars.get(&quot;mt4instanceid&quot;));
+}
+
+// 更新循环计数器
+vars.put(&quot;loop_count_获取历史&quot;, String.valueOf(count + 1));
+</stringProp>
+              </BeanShellPreProcessor>
+              <hashTree/>
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="断言 ${login_val} 不区分大小写" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp>
+                <stringProp name="parameters"></stringProp>
+                <stringProp name="filename"></stringProp>
+                <stringProp name="cacheKey">true</stringProp>
+                <stringProp name="script">import groovy.json.JsonSlurper
+
+def response = prev.getResponseDataAsString()
+def json = new JsonSlurper().parseText(response)
+
+def expectedLogin = vars.get(&quot;login_val&quot;)
+
+def allMatch = json.data.every { item -&gt;
+
+    // 忽略字段名大小写
+    def actualLogin = item.find { k, v -&gt;
+        k.equalsIgnoreCase(&quot;login&quot;)
+    }?.value
+
+    actualLogin?.toString() == expectedLogin
+}
+
+if (!allMatch) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;存在 login 字段值不等于 ${expectedLogin} 的数据&quot;)
+}</stringProp>
+              </JSR223Assertion>
+              <hashTree/>
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="断言&quot;msg&quot;: &quot;ok&quot;" enabled="true">
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="-1887116403">&quot;msg&quot;\s*:\s*&quot;ok&quot;</stringProp>
+                </collectionProp>
+                <stringProp name="Assertion.custom_message"></stringProp>
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <boolProp name="Assertion.assume_success">false</boolProp>
+                <intProp name="Assertion.test_type">2</intProp>
+              </ResponseAssertion>
+              <hashTree/>
+              <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="提取data中第一个订单" enabled="true">
+                <stringProp name="cacheKey">true</stringProp>
+                <stringProp name="filename"></stringProp>
+                <stringProp name="parameters"></stringProp>
+                <stringProp name="script">import groovy.json.JsonSlurper
+import org.apache.jmeter.threads.JMeterVariables
+
+// ========== 配置区 ==========
+// 变量名前缀，设为 &quot;&quot; 则不加前缀；设为 &quot;data_&quot; 则变量名为 data_Action、data_Symbol 等
+def prefix = &quot;&quot;
+// =============================
+
+try {
+    // 1. 获取响应数据
+    def response = prev.getResponseDataAsString()
+    if (response == null || response.trim().isEmpty()) {
+        log.error(&quot;响应数据为空，无法解析 JSON&quot;)
+        return
+    }
+
+    // ★ 保存完整API响应到JMeter变量，供后续断定（CSV匹配等）使用
+    // 断定在JDBCSampler下，无法通过prev读取HTTP响应，必须在此处保存
+    vars.put(&quot;history_api_response&quot;, response)
+    log.info(&quot;已保存完整API响应到变量 history_api_response，长度: {}&quot;, response.length())
+
+    // 2. 解析 JSON
+    def json = new JsonSlurper().parseText(response)
+
+    // 3. 判断 data 是否存在且为非空数组
+    if (json.data == null) {
+        log.error(&quot;JSON 中不存在 data 字段&quot;)
+        return
+    }
+
+    if (!(json.data instanceof List)) {
+        log.error(&quot;data 不是数组类型，实际类型：&quot; + json.data.getClass().getSimpleName())
+        return
+    }
+
+    if (json.data.size() == 0) {
+        log.warn(&quot;data 数组为空，无数据可提取&quot;)
+        return
+    }
+
+    // 4. 取 data[0]
+    def firstData = json.data[0]
+    if (firstData == null) {
+        log.error(&quot;data[0] 为 null&quot;)
+        return
+    }
+
+    // 5. 遍历所有字段，写入 JMeter 变量
+    firstData.each { key, value -&gt;
+        def varName = prefix + key
+        def varValue = value?.toString() ?: &quot;&quot;
+        vars.put(varName, varValue)
+        log.info(&quot;提取变量：{} = {}&quot;, varName, varValue)
+    }
+
+    log.info(&quot;成功提取 data[0] 共 {} 个字段&quot;, firstData.size())
+
+    // 记录所有提取的字段名，供断言中检测未比对字段
+    def extractedNames = firstData.keySet().collect { it.toString() }
+    vars.put(&quot;extracted_history_fields&quot;, extractedNames.join(&quot;,&quot;))
+    log.info(&quot;提取的字段列表：{}&quot;, extractedNames)
+
+} catch (groovy.json.JsonException e) {
+    log.error(&quot;JSON 解析失败：&quot; + e.getMessage())
+} catch (Exception e) {
+    log.error(&quot;提取过程发生异常：&quot; + e.getMessage(), e)
+}
+</stringProp>
+                <stringProp name="scriptLanguage">groovy</stringProp>
+              </JSR223PostProcessor>
+              <hashTree/>
+            </hashTree>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="If - MT4_1" enabled="true">
+              <stringProp name="IfController.condition">${__groovy(vars.get(&apos;instanceid_val&apos;)?.trim() == &apos;MT4_1&apos;)}
+//vars.get(&quot;instanceid_val&quot;) == &quot;MT4_1&quot;</stringProp>
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">false</boolProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="获取历史订单:mt4 ${login_val}:crm20/get_history_position?instanceid=${instanceid_val}&amp;login=${login_val}" enabled="true">
+                <stringProp name="dataSource">MySQL</stringProp>
+                <stringProp name="queryType">Select Statement</stringProp>
+                <stringProp name="query">SELECT MAGIC, REASON, SYMBOL, GW_VOLUME, MARGIN_RATE, OPEN_TIME, TAXES,
+       LOGIN, COMMISSION_AGENT, GW_CLOSE_PRICE, CLOSE_PRICE, SL, COMMISSION,
+       OPEN_PRICE, PROFIT, TICKET, TIMESTAMP, CLOSE_TIME, VOLUME, GW_OPEN_PRICE,
+       COMMENT, DIGITS, EXPIRATION, CMD, TP
+FROM mt4_report.MT4_TRADES
+WHERE LOGIN = ${login_val} AND TICKET = ${order};</stringProp>
+                <stringProp name="queryArguments"></stringProp>
+                <stringProp name="queryArgumentsTypes"></stringProp>
+                <stringProp name="variableNames">MAGIC,REASON,SYMBOL,GW_VOLUME,MARGIN_RATE,OPEN_TIME,TAXES,LOGIN,COMMISSION_AGENT,GW_CLOSE_PRICE,CLOSE_PRICE,SL,COMMISSION,OPEN_PRICE,PROFIT,TICKET,TIMESTAMP,CLOSE_TIME,VOLUME,GW_OPEN_PRICE,COMMENT,DIGITS,EXPIRATION,CMD,TP</stringProp>
+                <stringProp name="resultVariable"></stringProp>
+                <stringProp name="queryTimeout"></stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultSetHandler">Store as String</stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="JSR223 断言" enabled="false">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">import org.apache.jmeter.assertions.AssertionResult
+
+// ========== 字段映射：API变量名（小写）-&gt; 数据库变量名（大写_1） ==========
+def fieldMapping = [
+    &quot;magic&quot;:           &quot;MAGIC_1&quot;,
+    &quot;reason&quot;:          &quot;REASON_1&quot;,
+    &quot;symbol&quot;:          &quot;SYMBOL_1&quot;,
+    &quot;gw_volume&quot;:       &quot;GW_VOLUME_1&quot;,
+    &quot;margin_rate&quot;:     &quot;MARGIN_RATE_1&quot;,
+    &quot;open_time&quot;:       &quot;OPEN_TIME_1&quot;,
+    &quot;taxes&quot;:           &quot;TAXES_1&quot;,
+    &quot;login&quot;:           &quot;LOGIN_1&quot;,
+    &quot;commission_agent&quot;:&quot;COMMISSION_AGENT_1&quot;,
+    &quot;gw_close_price&quot;:  &quot;GW_CLOSE_PRICE_1&quot;,
+    &quot;close_price&quot;:     &quot;CLOSE_PRICE_1&quot;,
+    &quot;sl&quot;:              &quot;SL_1&quot;,
+    &quot;commission&quot;:      &quot;COMMISSION_1&quot;,
+    &quot;open_price&quot;:      &quot;OPEN_PRICE_1&quot;,
+    &quot;profit&quot;:          &quot;PROFIT_1&quot;,
+    &quot;order&quot;:           &quot;TICKET_1&quot;,
+    &quot;timestamp&quot;:       &quot;TIMESTAMP_1&quot;,
+    &quot;close_time&quot;:      &quot;CLOSE_TIME_1&quot;,
+    &quot;volume&quot;:          &quot;VOLUME_1&quot;,
+    &quot;gw_open_price&quot;:   &quot;GW_OPEN_PRICE_1&quot;,
+    &quot;comment&quot;:         &quot;COMMENT_1&quot;,
+    &quot;digits&quot;:          &quot;DIGITS_1&quot;,
+    &quot;expiration&quot;:      &quot;EXPIRATION_1&quot;,
+    &quot;cmd&quot;:             &quot;CMD_1&quot;,
+    &quot;tp&quot;:              &quot;TP_1&quot;
+]
+
+// 浮点数比较精度
+def EPSILON = 1e-9
+// ====================================================================
+
+def failures = []
+
+fieldMapping.each { apiVarName, dbVarName -&gt;
+    def apiValue = vars.get(apiVarName)
+    def dbValue  = vars.get(dbVarName)
+
+    // 检查数据库变量是否存在
+    if (dbValue == null) {
+        failures &lt;&lt; &quot;字段 [${apiVarName}]：数据库变量 ${dbVarName} 不存在（查询可能无结果或字段名不匹配）&quot;
+        return
+    }
+
+    // API 值为 null 的处理
+    if (apiValue == null) {
+        failures &lt;&lt; &quot;字段 [${apiVarName}]：API 返回值为 null，数据库值为 [${dbValue}]&quot;
+        return
+    }
+
+    // 尝试数值比较（double 类型，允许精度误差）
+    try {
+        def apiNum = apiValue.toDouble()
+        def dbNum  = dbValue.toDouble()
+        if (Math.abs(apiNum - dbNum) &gt; EPSILON) {
+            failures &lt;&lt; &quot;字段 [${apiVarName}] 数值不一致：API=[${apiValue}]，DB=[${dbValue}]&quot;
+        }
+        return
+    } catch (Exception ignore) {
+        // 非数值，转字符串比较
+    }
+
+    // 字符串比较（统一去空格后比较）
+    def apiStr = apiValue.toString().trim()
+    def dbStr  = dbValue.toString().trim()
+    if (apiStr != dbStr) {
+        failures &lt;&lt; &quot;字段 [${apiVarName}] 字符串不一致：API=[${apiValue}]，DB=[${dbValue}]&quot;
+    }
+}
+
+// ====== 检测API有但未参与DB比对的字段 ======
+def extractedStr = vars.get(&quot;extracted_history_fields&quot;) ?: &quot;&quot;
+def extractedFields = extractedStr ? extractedStr.split(&quot;,&quot;) as List : []
+def mappedFields = fieldMapping.keySet()
+def unmatchedFields = extractedFields.findAll { !mappedFields.contains(it) }
+if (unmatchedFields) {
+    failures &lt;&lt; &quot;【未参与DB比对的新增字段(共${unmatchedFields.size()}个)】：${unmatchedFields.join(&apos;, &apos;)}&quot;
+}
+
+// 断言结果处理
+if (failures.isEmpty()) {
+    return
+} else {
+    def result = new AssertionResult()
+    result.setFailure(true)
+    result.setFailureMessage(&quot;MT4 API与数据库对比失败，共 ${failures.size()} 处不一致：\n&quot; + failures.join(&quot;\n&quot;))
+    
+    // 让采样器本身标红
+    prev.setSuccessful(false)
+    prev.setResponseMessage(&quot;MT4 API与数据库对比失败，共 ${failures.size()} 处不一致&quot;)
+    
+    vars.put(&quot;assert_details&quot;, failures.join(&quot;; &quot;))
+    prev.addAssertionResult(result)
+}
+</stringProp>
+                </JSR223Assertion>
+                <hashTree/>
+                <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="JSR223 断言 修改时间戳版本" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">import org.apache.jmeter.assertions.AssertionResult
+import java.text.SimpleDateFormat
+import java.util.TimeZone
+
+// ========== 字段映射：API变量名（小写）-&gt; 数据库变量名（大写_1） ==========
+def fieldMapping = [
+    &quot;magic&quot;:           &quot;MAGIC_1&quot;,
+    &quot;reason&quot;:          &quot;REASON_1&quot;,
+    &quot;symbol&quot;:          &quot;SYMBOL_1&quot;,
+    &quot;gw_volume&quot;:       &quot;GW_VOLUME_1&quot;,
+    &quot;margin_rate&quot;:     &quot;MARGIN_RATE_1&quot;,
+    &quot;open_time&quot;:       &quot;OPEN_TIME_1&quot;,
+    &quot;taxes&quot;:           &quot;TAXES_1&quot;,
+    &quot;login&quot;:           &quot;LOGIN_1&quot;,
+    &quot;commission_agent&quot;:&quot;COMMISSION_AGENT_1&quot;,
+    &quot;gw_close_price&quot;:  &quot;GW_CLOSE_PRICE_1&quot;,
+    &quot;close_price&quot;:     &quot;CLOSE_PRICE_1&quot;,
+    &quot;sl&quot;:              &quot;SL_1&quot;,
+    &quot;commission&quot;:      &quot;COMMISSION_1&quot;,
+    &quot;open_price&quot;:      &quot;OPEN_PRICE_1&quot;,
+    &quot;profit&quot;:          &quot;PROFIT_1&quot;,
+    &quot;order&quot;:           &quot;TICKET_1&quot;,
+    &quot;timestamp&quot;:       &quot;TIMESTAMP_1&quot;,
+    &quot;close_time&quot;:      &quot;CLOSE_TIME_1&quot;,
+    &quot;volume&quot;:          &quot;VOLUME_1&quot;,
+    &quot;gw_open_price&quot;:   &quot;GW_OPEN_PRICE_1&quot;,
+    &quot;comment&quot;:         &quot;COMMENT_1&quot;,
+    &quot;digits&quot;:          &quot;DIGITS_1&quot;,
+    &quot;expiration&quot;:      &quot;EXPIRATION_1&quot;,
+    &quot;cmd&quot;:             &quot;CMD_1&quot;,
+    &quot;tp&quot;:              &quot;TP_1&quot;
+]
+
+// 需要做时间戳转换的字段（API返回Integer→转成日期字符串再对比）
+def timestampFields = [&quot;open_time&quot;, &quot;timestamp&quot;, &quot;close_time&quot;]
+
+// 时间戳转日期字符串工具
+def unixToDatetime(seconds) {
+    def sdf = new SimpleDateFormat(&quot;yyyy-MM-dd HH:mm:ss&quot;)
+    sdf.setTimeZone(TimeZone.getTimeZone(&quot;UTC&quot;))
+    return sdf.format(new Date(seconds * 1000L))
+}
+
+// 浮点数比较精度
+def EPSILON = 1e-9
+// ====================================================================
+
+def failures = []
+def successFields = []
+
+// ====== 读取跳过比对的字段列表 ======
+def skipFieldsStr = vars.get(&quot;skip_history_fields&quot;) ?: &quot;&quot;
+def skipFields = skipFieldsStr ? skipFieldsStr.split(&quot;,&quot;)*.trim().findAll { it }*.replaceAll(&quot;^\\uFEFF&quot;, &quot;&quot;) : []
+if (skipFields) {
+    log.info(&quot;跳过比对的历史订单字段：{}&quot;, skipFields)
+}
+
+fieldMapping.each { apiVarName, dbVarName -&gt;
+    // 跳过用户指定不参与比对的字段
+    if (skipFields.contains(apiVarName)) {
+        return
+    }
+
+    def apiValue = vars.get(apiVarName)
+    def dbValue  = vars.get(dbVarName)
+
+    // 检查数据库变量是否存在
+    if (dbValue == null) {
+        failures &lt;&lt; &quot;字段 [${apiVarName}]：数据库变量 ${dbVarName} 不存在（查询可能无结果或字段名不匹配）&quot;
+        return
+    }
+
+    // API 值为 null 的处理
+    if (apiValue == null) {
+        failures &lt;&lt; &quot;字段 [${apiVarName}]：API 返回值为 null，数据库值为 [${dbValue}]&quot;
+        return
+    }
+
+    // ====== 特殊处理：时间戳字段（API是秒级时间戳，DB是日期字符串） ======
+    if (timestampFields.contains(apiVarName)) {
+        try {
+            def apiSeconds = apiValue.toLong()
+            def apiFormatted = unixToDatetime(apiSeconds)
+            // 数据库值：将 T 替换为空格，统一格式
+            def dbFormatted = dbValue.toString().trim().replace(&quot;T&quot;, &quot; &quot;)
+            if (apiFormatted != dbFormatted) {
+                failures &lt;&lt; &quot;字段 [${apiVarName}] 时间戳不一致：API=[${apiValue}] → [${apiFormatted}]，DB=[${dbValue}] → [${dbFormatted}]&quot;
+            } else {
+                successFields &lt;&lt; &quot;${apiVarName} | API=${apiFormatted} DB=${dbFormatted} | 时间戳一致&quot;
+            }
+            return
+        } catch (Exception e) {
+            failures &lt;&lt; &quot;字段 [${apiVarName}]：时间戳转换失败，API=[${apiValue}]，DB=[${dbValue}]，错误=${e.message}&quot;
+            return
+        }
+    }
+    // ==================================================================
+
+    // 尝试数值比较（double 类型，允许精度误差）
+    try {
+        def apiNum = apiValue.toDouble()
+        def dbNum  = dbValue.toDouble()
+        if (Math.abs(apiNum - dbNum) &gt; EPSILON) {
+            failures &lt;&lt; &quot;字段 [${apiVarName}] 数值不一致：API=[${apiValue}]，DB=[${dbValue}]&quot;
+        } else {
+            successFields &lt;&lt; &quot;${apiVarName} | API=${apiValue} DB=${dbValue} | 数值一致&quot;
+        }
+        return
+    } catch (Exception ignore) {
+        // 非数值，转字符串比较
+    }
+
+    // 字符串比较（统一去空格后比较）
+    def apiStr = apiValue.toString().trim()
+    def dbStr  = dbValue.toString().trim()
+    if (apiStr != dbStr) {
+        failures &lt;&lt; &quot;字段 [${apiVarName}] 字符串不一致：API=[${apiValue}]，DB=[${dbValue}]&quot;
+    } else {
+        successFields &lt;&lt; &quot;${apiVarName} | API=${apiValue} DB=${dbValue} | 字符串一致&quot;
+    }
+}
+
+// ====== 跳过/未比对字段的补充信息（不计入异常） ======
+def infoMsgs = []
+
+if (skipFields) {
+    infoMsgs &lt;&lt; &quot;【DB设置已跳过比对字段(共${skipFields.size()}个)】：${skipFields.join(&apos;, &apos;)}&quot;
+}
+
+def extractedStr2 = vars.get(&quot;extracted_history_fields&quot;) ?: &quot;&quot;
+def extractedFields2 = extractedStr2 ? extractedStr2.split(&quot;,&quot;) as List : []
+def mappedFields2 = fieldMapping.keySet()
+def unmatchedFields2 = extractedFields2.findAll { !mappedFields2.contains(it) &amp;&amp; !skipFields.contains(it) }
+if (unmatchedFields2) {
+    infoMsgs &lt;&lt; &quot;\n【未参与DB比对的新增字段(共${unmatchedFields2.size()}个)】：${unmatchedFields2.join(&apos;, &apos;)}&quot;
+}
+
+if (successFields) {
+    infoMsgs &lt;&lt; &quot;【DB比对成功字段(共${successFields.size()}个)】：\n  &quot; + successFields.join(&quot;\n  &quot;)
+}
+
+// ====== DB比对失败时，自动降级到CSV断言 ======
+if (!failures.isEmpty()) {
+    log.warn(&quot;MT4 数据库比对失败(${failures.size()}处不一致)，降级使用CSV文件进行断言...\n  &quot;)
+    infoMsgs &lt;&lt; &quot;\n【数据库比对失败(${failures.size()}处不一致)，已降级使用CSV文件断言】\n  &quot;
+
+    // 读取CSV跳过字段（skip_csv）
+    def skipCsvStr = vars.get(&quot;skip_csv&quot;) ?: &quot;&quot;
+    def skipCsvFields = skipCsvStr ? skipCsvStr.split(&quot;,&quot;)*.trim().findAll { it }*.replaceAll(&quot;^\\uFEFF&quot;, &quot;&quot;) : []
+    if (skipCsvFields) {
+        infoMsgs &lt;&lt; &quot;【CSV设置已跳过比对字段(共${skipCsvFields.size()}个)】：${skipCsvFields.join(&apos;, &apos;)}&quot;
+        log.info(&quot;CSV跳过比对字段：{}&quot;, skipCsvFields)
+    }
+
+    // 根据instanceid_val显式判断读取哪个CSV（相对路径）
+    def baseDir = org.apache.jmeter.services.FileServer.getFileServer().getBaseDir()
+    def instanceIdForCsv = vars.get(&quot;instanceid_val&quot;)
+    def csvFileName = instanceIdForCsv?.contains(&quot;MT4&quot;) ? &quot;MT4_get_history_position.csv&quot; : &quot;MT5_get_history_position.csv&quot;
+    def csvFile = new File(baseDir, csvFileName)
+    if (!csvFile.exists()) {
+        failures &lt;&lt; &quot;CSV文件不存在：${csvFile.absolutePath}&quot;
+    } else {
+        def csvLines = csvFile.readLines(&quot;UTF-8&quot;)
+        if (csvLines.size() &lt; 2) {
+            failures &lt;&lt; &quot;CSV文件数据不足（需要表头+至少1行数据）&quot;
+        } else {
+            // 解析CSV表头（处理可能的BOM字符）
+            def firstLine = csvLines[0]
+            // 移除UTF-8 BOM字符（如果存在）
+            if (firstLine.startsWith(&quot;\uFEFF&quot;)) {
+                firstLine = firstLine.substring(1)
+            }
+            def csvHeaders = firstLine.split(&quot;,&quot;)*.trim()
+            def loginIdx = csvHeaders.findIndexOf { it.equalsIgnoreCase(&quot;login&quot;) }
+            if (loginIdx &lt; 0) {
+                failures &lt;&lt; &quot;CSV文件中未找到 login 列&quot;
+            } else {
+                def loginVal = vars.get(&quot;login_val&quot;) ?: &quot;&quot;
+                def orderIdx = csvHeaders.findIndexOf { it.equalsIgnoreCase(&quot;order&quot;) }
+                def matchedApiOrder = null
+                def matchedCsvRow = null
+                
+                // 【修改】解析接口返回的所有订单对象（而非仅订单号列表）
+                // ★ 使用PostProcessor保存的history_api_response变量（断言在JDBCSampler下，prev指向的是JDBC结果）
+                def allApiOrders = []
+                try {
+                    def response = vars.get(&quot;history_api_response&quot;)
+                    if (response) {
+                        def json = new groovy.json.JsonSlurper().parseText(response)
+                        if (json.data instanceof List) {
+                            allApiOrders = json.data
+                            log.info(&quot;解析到接口返回的订单数量：{}&quot;, allApiOrders.size())
+                            // 调试：打印所有订单的order字段
+                            allApiOrders.eachWithIndex { order, idx -&gt;
+                                log.info(&quot;订单[{}]: order={}, login={}&quot;, idx, order?.order, order?.login)
+                            }
+                        } else {
+                            log.warn(&quot;接口返回的data不是数组类型：{}&quot;, json.data?.getClass())
+                        }
+                    } else {
+                        log.warn(&quot;接口响应变量 history_api_response 为空&quot;)
+                    }
+                } catch (Exception e) {
+                    log.warn(&quot;解析响应获取所有订单失败：{}&quot;, e.message)
+                }
+                
+                // 在CSV中找到接口中存在的订单（遍历CSV，找第一个在接口中存在的）
+                for (int i = 1; i &lt; csvLines.size(); i++) {
+                    if (csvLines[i].trim().isEmpty()) continue
+                    def cols = csvLines[i].split(&quot;,&quot;)*.trim()
+                    if (cols.size() &lt;= loginIdx) continue
+                    def rowLogin = cols[loginIdx]
+                    if (rowLogin == loginVal) {
+                        if (orderIdx &gt;= 0 &amp;&amp; cols.size() &gt; orderIdx) {
+                            def csvOrder = cols[orderIdx]
+                            log.info(&quot;检查CSV行[{}]: login={}, order={}&quot;, i, rowLogin, csvOrder)
+                            // 在接口订单中查找匹配的order
+                            def foundOrder = allApiOrders.find { 
+                                def apiOrder = it?.order?.toString()
+                                def result = apiOrder == csvOrder
+                                if (!result) {
+                                    log.debug(&quot;订单不匹配: API订单={} (类型: {}), CSV订单={} (类型: {})&quot;, apiOrder, it?.order?.getClass(), csvOrder, csvOrder.getClass())
+                                }
+                                return result
+                            }
+                            if (foundOrder) {
+                                matchedApiOrder = foundOrder
+                                matchedCsvRow = cols
+                                log.info(&quot;CSV匹配到接口订单：login=${loginVal}, order=${csvOrder}&quot;)
+                                break
+                            } else {
+                                log.info(&quot;CSV订单{}在接口返回的{}个订单中未找到匹配&quot;, csvOrder, allApiOrders.size())
+                            }
+                        }
+                    }
+                }
+                
+                // 如果未找到匹配的接口订单，退回到使用data[0]（兼容旧逻辑）
+                if (matchedApiOrder == null) {
+                    def fallbackOrderVal = vars.get(&quot;order&quot;) ?: &quot;&quot;
+                    if (fallbackOrderVal) {
+                        for (int i = 1; i &lt; csvLines.size(); i++) {
+                            if (csvLines[i].trim().isEmpty()) continue
+                            def cols = csvLines[i].split(&quot;,&quot;)*.trim()
+                            if (cols.size() &lt;= loginIdx) continue
+                            def rowLogin = cols[loginIdx]
+                            if (rowLogin == loginVal) {
+                                if (orderIdx &gt;= 0 &amp;&amp; cols.size() &gt; orderIdx &amp;&amp; cols[orderIdx] == fallbackOrderVal) {
+                                    matchedCsvRow = cols
+                                    log.info(&quot;CSV使用data[0]订单回退匹配：login=${loginVal}, order=${fallbackOrderVal}&quot;)
+                                    break
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (matchedCsvRow == null) {
+                    log.info(&quot;CSV匹配失败，开始检查原因...&quot;)
+                    def allOrderNumbers = allApiOrders.collect { it?.order?.toString() }.findAll { it }
+                    log.info(&quot;接口返回的订单号列表：{}&quot;, allOrderNumbers)
+                    // 检查CSV中是否存在相同login的数据行
+                    def csvOrdersForLogin = []
+                    for (int i = 1; i &lt; csvLines.size(); i++) {
+                        if (csvLines[i].trim().isEmpty()) continue
+                        def cols = csvLines[i].split(&quot;,&quot;)*.trim()
+                        if (cols.size() &lt;= loginIdx) continue
+                        def rowLogin = cols[loginIdx]
+                        if (rowLogin == loginVal &amp;&amp; orderIdx &gt;= 0 &amp;&amp; cols.size() &gt; orderIdx) {
+                            csvOrdersForLogin &lt;&lt; cols[orderIdx]
+                        }
+                    }
+                    if (csvOrdersForLogin) {
+                        if (allOrderNumbers) {
+                            failures &lt;&lt; &quot;CSV文件中存在 login=${loginVal} 的数据，但订单号不匹配：接口订单号=[${allOrderNumbers.join(&apos;, &apos;)}]，CSV中该login的订单号=[${csvOrdersForLogin.join(&apos;, &apos;)}]&quot;
+                        } else {
+                            failures &lt;&lt; &quot;CSV文件中存在 login=${loginVal} 的数据(订单号=[${csvOrdersForLogin.join(&apos;, &apos;)}])，但接口未返回有效订单号&quot;
+                        }
+                    } else {
+                        if (allOrderNumbers) {
+                            failures &lt;&lt; &quot;CSV文件中未找到 login=${loginVal} 且订单号属于 [${allOrderNumbers.join(&apos;, &apos;)}] 的数据行&quot;
+                        } else {
+                            failures &lt;&lt; &quot;CSV文件中未找到 login=${loginVal} 的匹配数据&quot;
+                        }
+                    }
+                } else {
+                    log.info(&quot;CSV匹配到 login=${loginVal} 的订单数据行&quot;)
+                    // CSV比对
+                    def csvFailures = []
+                    def csvSuccessFields = []
+                    csvHeaders.eachWithIndex { header, idx -&gt;
+                        if (idx &gt;= matchedCsvRow.size()) return
+                        def fieldName = header.toLowerCase()
+                        // 清理fieldName中的BOM字符
+                        def cleanFieldNameForCheck = fieldName.startsWith(&quot;\uFEFF&quot;) ? fieldName.substring(1) : fieldName
+                        // 跳过login/order本身和skip_csv字段
+                        if (cleanFieldNameForCheck.equalsIgnoreCase(&quot;login&quot;) || cleanFieldNameForCheck.equalsIgnoreCase(&quot;order&quot;) || cleanFieldNameForCheck.equalsIgnoreCase(&quot;gw_order&quot;)) return
+                        if (skipCsvFields.any { it.equalsIgnoreCase(cleanFieldNameForCheck) }) return
+                        // 跳过DB比对时也跳过的字段（清理BOM后比较）
+                        if (skipFields.contains(cleanFieldNameForCheck)) return
+
+                        // 【修改】优先从匹配的API订单对象获取值
+                        def apiValue = null
+                        if (matchedApiOrder != null) {
+                            apiValue = matchedApiOrder[cleanFieldNameForCheck]
+                            if (apiValue == null) {
+                                apiValue = matchedApiOrder[fieldName]
+                            }
+                        }
+                        // 未匹配到API订单时，回退到vars（兼容旧逻辑）
+                        if (apiValue == null) {
+                            apiValue = vars.get(cleanFieldNameForCheck)
+                            if (apiValue == null) {
+                                apiValue = vars.get(fieldName)
+                            }
+                        }
+                        def csvValue = matchedCsvRow[idx]
+
+                        if (apiValue == null) {
+                            csvFailures &lt;&lt; &quot;字段 [${cleanFieldNameForCheck}]：API返回null，CSV=[${csvValue}]&quot;
+                            return
+                        }
+
+                        // 时间戳字段：CSV中也是时间戳数字，直接数值比对
+                        if (timestampFields.contains(cleanFieldNameForCheck)) {
+                            try {
+                                def apiNum = apiValue.toDouble()
+                                def csvNum = csvValue.toDouble()
+                                if (Math.abs(apiNum - csvNum) &gt; EPSILON) {
+                                    csvFailures &lt;&lt; &quot;字段 [${cleanFieldNameForCheck}] 时间戳不一致：API=[${apiValue}]，CSV=[${csvValue}]&quot;
+                                } else {
+                                    csvSuccessFields &lt;&lt; &quot;${cleanFieldNameForCheck} | API=${apiValue} CSV=${csvValue} | 一致&quot;
+                                }
+                            } catch (Exception e) {
+                                csvFailures &lt;&lt; &quot;字段 [${cleanFieldNameForCheck}]：时间戳比对异常，API=[${apiValue}]，CSV=[${csvValue}]&quot;
+                            }
+                            return
+                        }
+
+                        // 数值比较
+                        try {
+                            def apiNum = apiValue.toDouble()
+                            def csvNum = csvValue.toDouble()
+                            if (Math.abs(apiNum - csvNum) &gt; EPSILON) {
+                                csvFailures &lt;&lt; &quot;字段 [${cleanFieldNameForCheck}] 数值不一致：API=[${apiValue}]，CSV=[${csvValue}]&quot;
+                            } else {
+                                csvSuccessFields &lt;&lt; &quot;${cleanFieldNameForCheck} | API=${apiValue} CSV=${csvValue} | 数值一致&quot;
+                            }
+                            return
+                        } catch (Exception ignore) {}
+
+                        // 字符串比较
+                        def apiStr = apiValue.toString().trim()
+                        def csvStr = csvValue.toString().trim()
+                        if (apiStr != csvStr) {
+                            csvFailures &lt;&lt; &quot;字段 [${cleanFieldNameForCheck}] 字符串不一致：API=[${apiValue}]，CSV=[${csvValue}]&quot;
+                        } else {
+                            csvSuccessFields &lt;&lt; &quot;${cleanFieldNameForCheck} | API=${apiValue} CSV=${csvValue} | 字符串一致&quot;
+                        }
+                    }
+
+                    if (csvFailures.isEmpty()) {
+                        // CSV断言全部通过，覆盖DB失败结果
+                        failures.clear()
+                        infoMsgs &lt;&lt; &quot;【CSV断言全部通过(共${csvSuccessFields.size()}个字段)】：\n  &quot; + csvSuccessFields.join(&quot;\n  &quot;)
+                        log.info(&quot;MT4 CSV断言全部通过，共${csvSuccessFields.size()}个字段一致&quot;)
+                    } else {
+                        // CSV断言也失败，展示详细信息（与DB比对格式一致）
+                        def csvInfoDetail = []
+                        csvInfoDetail &lt;&lt; &quot;\n【CSV断言失败(共${csvFailures.size()}处不一致)】\n  &quot; + csvFailures.join(&quot;\n  &quot;)
+                        if (csvSuccessFields) {
+                            csvInfoDetail &lt;&lt; &quot;\n【CSV比对成功字段(共${csvSuccessFields.size()}个)】：\n  &quot; + csvSuccessFields.join(&quot;\n  &quot;)
+                        }
+                        infoMsgs &lt;&lt; csvInfoDetail.join(&quot;\n\n&quot;)
+                        failures.clear()
+                        failures.addAll(csvFailures)
+                    }
+                }
+            }
+        }
+    }
+}
+// ====== CSV降级断言结束 ======
+
+// 断言结果处理
+if (failures.isEmpty()) {
+    if (infoMsgs) {
+        prev.setResponseMessage(&quot;比对成功 —— ${infoMsgs.join(&apos;; &apos;)}&quot;)
+        log.info(&quot;MT4 历史订单补充信息：\n{}&quot;, infoMsgs.join(&quot;\n&quot;))
+    } else {
+        prev.setResponseMessage(&quot;比对成功&quot;)
+    }
+    return
+} else {
+    def result = new AssertionResult()
+    result.setFailure(true)
+    result.setFailureMessage(&quot;\n 【MT4 API对比失败，共 ${failures.size()} 处不一致】\n&quot; + failures.join(&quot;\n&quot;) + (infoMsgs ? &quot;\n\n---\n&quot; + infoMsgs.join(&quot;\n&quot;) : &quot;&quot;))
+    // 让采样器本身标红
+    prev.setSuccessful(false)
+    prev.setResponseMessage(&quot;MT4 API对比失败，共 ${failures.size()} 处不一致&quot;)
+
+    vars.put(&quot;assert_details&quot;, failures.join(&quot;; &quot;))
+    prev.addAssertionResult(result)
+}
+</stringProp>
+                </JSR223Assertion>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="If - MT5_1" enabled="true">
+              <stringProp name="IfController.condition">${__groovy(vars.get(&apos;instanceid_val&apos;)?.trim() == &apos;MT5_1&apos;)}
+//vars.get(&quot;instanceid_val&quot;) == &quot;MT5_1&quot;</stringProp>
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">false</boolProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="获取历史订单:mt5 ${login_val} :crm20/get_history_position?instanceid=${instanceid_val}&amp;login=${login_val}" enabled="true">
+                <stringProp name="dataSource">MySQL</stringProp>
+                <stringProp name="queryType">Select Statement</stringProp>
+                <stringProp name="query">SELECT Symbol, Digits ,Reason ,PriceTP ,ActivationFlags ,ActivationMode ,ExpertID ,PositionID,ContractSize,login,DigitsCurrency,PriceSL,VolumeInitial,PriceCurrent,Dealer
+FROM mt5_orders_history
+WHERE Login = ${login_val} AND `Order`  = ${Position};</stringProp>
+                <stringProp name="queryArguments"></stringProp>
+                <stringProp name="queryArgumentsTypes"></stringProp>
+                <stringProp name="variableNames">Symbol,Digits,Reason,PriceTP,ActivationFlags,ActivationMode,ExpertID,PositionID,ContractSize,login,DigitsCurrency,PriceSL,VolumeInitial,PriceCurrent,Dealer</stringProp>
+                <stringProp name="resultVariable"></stringProp>
+                <stringProp name="queryTimeout"></stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultSetHandler">Store as String</stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="JSR223 断言" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">false</stringProp>
+                  <stringProp name="script">import org.apache.jmeter.assertions.AssertionResult
+
+// ========== 字段映射：API变量名 -&gt; 数据库变量名（_1后缀） ==========
+def fieldMapping = [
+    &quot;Symbol&quot;:         &quot;Symbol_1&quot;,
+    &quot;Digits&quot;:         &quot;Digits_1&quot;,
+    &quot;Reason&quot;:         &quot;Reason_1&quot;,
+    &quot;PriceTP&quot;:        &quot;PriceTP_1&quot;,
+    &quot;ActivationFlags&quot;:&quot;ActivationFlags_1&quot;,
+    &quot;ActivationMode&quot;: &quot;ActivationMode_1&quot;,
+    &quot;ExpertID&quot;:       &quot;ExpertID_1&quot;,
+    &quot;Position&quot;:       &quot;PositionID_1&quot;,
+    &quot;ContractSize&quot;:   &quot;ContractSize_1&quot;,
+    &quot;Login&quot;:          &quot;login_1&quot;,
+    &quot;DigitsCurrency&quot;: &quot;DigitsCurrency_1&quot;,
+    &quot;PriceSL&quot;:        &quot;PriceSL_1&quot;,
+    &quot;Volume&quot;:         &quot;VolumeInitial_1&quot;,
+    &quot;PriceCurrent&quot;:   &quot;PriceCurrent_1&quot;,
+    &quot;Dealer&quot;:         &quot;Dealer_1&quot;
+]
+
+// 浮点数比较精度
+def EPSILON = 1e-9
+// ====================================================================
+
+def failures = []
+def successFieldsM = []
+
+// ====== 读取跳过比对的字段列表 ======
+def skipFieldsStrM = vars.get(&quot;skip_history_fields&quot;) ?: &quot;&quot;
+def skipFieldsM = skipFieldsStrM ? skipFieldsStrM.split(&quot;,&quot;)*.trim().findAll { it }*.replaceAll(&quot;^\\uFEFF&quot;, &quot;&quot;) : []
+if (skipFieldsM) {
+    log.info(&quot;DB跳过比对的MT5历史订单字段：{}&quot;, skipFieldsM)
+}
+
+fieldMapping.each { apiVarName, dbVarName -&gt;
+    // 跳过用户指定不参与比对的字段
+    if (skipFieldsM.contains(apiVarName)) {
+        return
+    }
+
+    def apiValue = vars.get(apiVarName)
+    def dbValue  = vars.get(dbVarName)
+
+    // 检查数据库变量是否存在
+    if (dbValue == null) {
+        failures &lt;&lt; &quot;\n字段 [${apiVarName}]：数据库变量 ${dbVarName} 不存在（查询可能无结果或字段名不匹配）&quot;
+        return
+    }
+
+    // API 值为 null 的处理
+    if (apiValue == null) {
+        failures &lt;&lt; &quot;\n字段 [${apiVarName}]：API 返回值为 null，数据库值为 [${dbValue}]&quot;
+        return
+    }
+
+    // 尝试数值比较（double 类型，允许精度误差）
+    try {
+        def apiNum = apiValue.toDouble()
+        def dbNum  = dbValue.toDouble()
+        if (Math.abs(apiNum - dbNum) &gt; EPSILON) {
+            failures &lt;&lt; &quot;字段 [${apiVarName}] 数值不一致：API=[${apiValue}]，DB=[${dbValue}]&quot;
+        } else {
+            successFieldsM &lt;&lt; &quot;${apiVarName} | API=${apiValue} DB=${dbValue} | 数值一致&quot;
+        }
+        return
+    } catch (Exception ignore) {
+        // 非数值，转字符串比较
+    }
+
+    // 字符串比较（统一去空格后比较）
+    def apiStr = apiValue.toString().trim()
+    def dbStr  = dbValue.toString().trim()
+    if (apiStr != dbStr) {
+        failures &lt;&lt; &quot;字段 [${apiVarName}] 字符串不一致：API=[${apiValue}]，DB=[${dbValue}]&quot;
+    } else {
+        successFieldsM &lt;&lt; &quot;${apiVarName} | API=${apiValue} DB=${dbValue} | 字符串一致&quot;
+    }
+}
+
+// ====== 跳过/未比对字段的补充信息（不计入异常） ======
+def infoMsgsM = []
+
+if (skipFieldsM) {
+    infoMsgsM &lt;&lt; &quot;【DB已设置跳过比对字段(共${skipFieldsM.size()}个)】：${skipFieldsM.join(&apos;, &apos;)}&quot;
+}
+
+def extractedStrM = vars.get(&quot;extracted_history_fields&quot;) ?: &quot;&quot;
+def extractedFieldsM = extractedStrM ? extractedStrM.split(&quot;,&quot;) as List : []
+def mappedFieldsM = fieldMapping.keySet()
+def unmatchedFieldsM = extractedFieldsM.findAll { !mappedFieldsM.contains(it) &amp;&amp; !skipFieldsM.contains(it) }
+if (unmatchedFieldsM) {
+    infoMsgsM &lt;&lt; &quot;\n【未参与DB比对的新增字段(共${unmatchedFieldsM.size()}个)】：${unmatchedFieldsM.join(&apos;, &apos;)}\n&quot;
+}
+
+if (successFieldsM) {
+    infoMsgsM &lt;&lt; &quot;\n【DB比对成功字段(共${successFieldsM.size()}个)】：\n  &quot; + successFieldsM.join(&quot;\n  &quot;)
+}
+
+// ====== DB比对失败时，自动降级到CSV断言 ======
+if (!failures.isEmpty()) {
+    log.warn(&quot;MT5 数据库比对失败(${failures.size()}处不一致)，降级使用CSV文件进行断言...\n  &quot;)
+    infoMsgsM &lt;&lt; &quot;【数据库比对失败(${failures.size()}处不一致)，已降级使用CSV文件断言】\n  &quot;
+
+    // 读取CSV跳过字段（skip_csv）
+    def skipCsvStr = vars.get(&quot;skip_csv&quot;) ?: &quot;&quot;
+    def skipCsvFields = skipCsvStr ? skipCsvStr.split(&quot;,&quot;)*.trim().findAll { it }*.replaceAll(&quot;^\\uFEFF&quot;, &quot;&quot;) : []
+    if (skipCsvFields) {
+        infoMsgsM &lt;&lt; &quot;\n【CSV已设置跳过比对字段(共${skipCsvFields.size()}个)】：${skipCsvFields.join(&apos;, &apos;)}&quot;
+        log.info(&quot;\nCSV跳过比对字段：{}&quot;, skipCsvFields)
+    }
+
+    // 根据instanceid_val显式判断读取哪个CSV（相对路径）
+    def baseDir = org.apache.jmeter.services.FileServer.getFileServer().getBaseDir()
+    def instanceIdForCsv = vars.get(&quot;instanceid_val&quot;)
+    def csvFileName = instanceIdForCsv?.contains(&quot;MT5&quot;) ? &quot;MT5_get_history_position.csv&quot; : &quot;MT4_get_history_position.csv&quot;
+    def csvFile = new File(baseDir, csvFileName)
+    if (!csvFile.exists()) {
+        failures &lt;&lt; &quot;CSV文件不存在：${csvFile.absolutePath}&quot;
+    } else {
+        def csvLines = csvFile.readLines(&quot;UTF-8&quot;)
+        if (csvLines.size() &lt; 2) {
+            failures &lt;&lt; &quot;CSV文件数据不足（需要表头+至少1行数据）&quot;
+        } else {
+            // 解析CSV表头（处理可能的BOM字符）
+            def firstLine = csvLines[0]
+            // 移除UTF-8 BOM字符（如果存在）
+            if (firstLine.startsWith(&quot;\uFEFF&quot;)) {
+                firstLine = firstLine.substring(1)
+            }
+            def csvHeaders = firstLine.split(&quot;,&quot;)*.trim()
+            def loginIdx = csvHeaders.findIndexOf { it.equalsIgnoreCase(&quot;login&quot;) }
+            if (loginIdx &lt; 0) {
+                failures &lt;&lt; &quot;CSV文件中未找到 login 列&quot;
+            } else {
+                def loginVal = vars.get(&quot;login_val&quot;) ?: &quot;&quot;
+                def positionIdx = csvHeaders.findIndexOf { it.equalsIgnoreCase(&quot;Position&quot;) }
+                def matchedApiOrder = null
+                def matchedCsvRow = null
+
+                // 【修改】解析接口返回的所有订单对象（而非仅Position号列表）
+                // ★ 使用PostProcessor保存的history_api_response变量（断言在JDBCSampler下，prev指向的是JDBC结果）
+                def allApiOrders = []
+                try {
+                    def response = vars.get(&quot;history_api_response&quot;)
+                    if (response) {
+                        def json = new groovy.json.JsonSlurper().parseText(response)
+                        if (json.data instanceof List) {
+                            allApiOrders = json.data
+                            log.info(&quot;MT5解析到接口返回的订单数量：{}&quot;, allApiOrders.size())
+                            // 调试：打印所有订单的Position字段
+                            allApiOrders.eachWithIndex { order, idx -&gt;
+                                log.info(&quot;MT5订单[{}]: Position={}, Login={}&quot;, idx, order?.Position, order?.Login)
+                            }
+                        } else {
+                            log.warn(&quot;MT5接口返回的data不是数组类型：{}&quot;, json.data?.getClass())
+                        }
+                    } else {
+                        log.warn(&quot;MT5接口响应变量 history_api_response 为空&quot;)
+                    }
+                } catch (Exception e) {
+                    log.warn(&quot;MT5解析响应获取所有订单失败：{}&quot;, e.message)
+                }
+                
+                // 在CSV中找到接口中存在的订单（遍历CSV，找第一个在接口中存在的）
+                for (int i = 1; i &lt; csvLines.size(); i++) {
+                    if (csvLines[i].trim().isEmpty()) continue
+                    def cols = csvLines[i].split(&quot;,&quot;)*.trim()
+                    if (cols.size() &lt;= loginIdx) continue
+                    def rowLogin = cols[loginIdx]
+                    if (rowLogin == loginVal) {
+                        if (positionIdx &gt;= 0 &amp;&amp; cols.size() &gt; positionIdx) {
+                            def csvPosition = cols[positionIdx]
+                            log.info(&quot;MT5检查CSV行[{}]: login={}, Position={}&quot;, i, rowLogin, csvPosition)
+                            // 在接口订单中查找匹配的Position
+                            def foundOrder = allApiOrders.find { 
+                                def apiPosition = it?.Position?.toString()
+                                def result = apiPosition == csvPosition
+                                if (!result) {
+                                    log.debug(&quot;MT5 Position不匹配: API Position={} (类型: {}), CSV Position={} (类型: {})&quot;, apiPosition, it?.Position?.getClass(), csvPosition, csvPosition.getClass())
+                                }
+                                return result
+                            }
+                            if (foundOrder) {
+                                matchedApiOrder = foundOrder
+                                matchedCsvRow = cols
+                                log.info(&quot;CSV匹配到接口订单：login=${loginVal}, Position=${csvPosition}&quot;)
+                                break
+                            } else {
+                                log.info(&quot;MT5 CSV Position{}在接口返回的{}个订单中未找到匹配&quot;, csvPosition, allApiOrders.size())
+                            }
+                        }
+                    }
+                }
+                
+                // 如果未找到匹配的接口订单，退回到使用data[0]（兼容旧逻辑）
+                if (matchedApiOrder == null) {
+                    def fallbackPositionVal = vars.get(&quot;Position&quot;) ?: &quot;&quot;
+                    if (fallbackPositionVal) {
+                        for (int i = 1; i &lt; csvLines.size(); i++) {
+                            if (csvLines[i].trim().isEmpty()) continue
+                            def cols = csvLines[i].split(&quot;,&quot;)*.trim()
+                            if (cols.size() &lt;= loginIdx) continue
+                            def rowLogin = cols[loginIdx]
+                            if (rowLogin == loginVal) {
+                                if (positionIdx &gt;= 0 &amp;&amp; cols.size() &gt; positionIdx &amp;&amp; cols[positionIdx] == fallbackPositionVal) {
+                                    matchedCsvRow = cols
+                                    log.info(&quot;CSV使用data[0]订单回退匹配：login=${loginVal}, Position=${fallbackPositionVal}&quot;)
+                                    break
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (matchedCsvRow == null) {
+                    log.info(&quot;MT5 CSV匹配失败，开始检查原因...&quot;)
+                    def allPositionNumbers = allApiOrders.collect { it?.Position?.toString() }.findAll { it }
+                    log.info(&quot;MT5接口返回的Position号列表：{}&quot;, allPositionNumbers)
+                    // 检查CSV中是否存在相同login的数据行
+                    def csvPositionsForLogin = []
+                    for (int i = 1; i &lt; csvLines.size(); i++) {
+                        if (csvLines[i].trim().isEmpty()) continue
+                        def cols = csvLines[i].split(&quot;,&quot;)*.trim()
+                        if (cols.size() &lt;= loginIdx) continue
+                        def rowLogin = cols[loginIdx]
+                        if (rowLogin == loginVal &amp;&amp; positionIdx &gt;= 0 &amp;&amp; cols.size() &gt; positionIdx) {
+                            csvPositionsForLogin &lt;&lt; cols[positionIdx]
+                        }
+                    }
+                    if (csvPositionsForLogin) {
+                        if (allPositionNumbers) {
+                            failures &lt;&lt; &quot;CSV文件中存在 login=${loginVal} 的数据，但Position号不匹配：接口Position号=[${allPositionNumbers.join(&apos;, &apos;)}]，CSV中该login的Position号=[${csvPositionsForLogin.join(&apos;, &apos;)}]\n  &quot;
+                        } else {
+                            failures &lt;&lt; &quot;CSV文件中存在 login=${loginVal} 的数据(Position号=[${csvPositionsForLogin.join(&apos;, &apos;)}])，但接口未返回有效Position号\n  &quot;
+                        }
+                    } else {
+                        if (allPositionNumbers) {
+                            failures &lt;&lt; &quot;CSV文件中未找到 login=${loginVal} 且Position号属于 [${allPositionNumbers.join(&apos;, &apos;)}] 的数据行\n  &quot;
+                        } else {
+                            failures &lt;&lt; &quot;CSV文件中未找到 login=${loginVal} 的匹配数据\n  &quot;
+                        }
+                    }
+                } else {
+                    log.info(&quot;CSV匹配到 login=${loginVal} 的订单数据行\n  &quot;)
+                    // CSV比对（MT5字段名大小写敏感，保留原始大小写）
+                    def csvFailures = []
+                    def csvSuccessFields = []
+                    csvHeaders.eachWithIndex { header, idx -&gt;
+                        if (idx &gt;= matchedCsvRow.size()) return
+                        // 清理header中的BOM字符
+                        def cleanHeaderForCheck = header.startsWith(&quot;\uFEFF&quot;) ? header.substring(1) : header
+                        // 跳过匹配字段本身
+                        if (cleanHeaderForCheck.equalsIgnoreCase(&quot;login&quot;) || cleanHeaderForCheck.equalsIgnoreCase(&quot;Position&quot;)) return
+                        // 跳过skip_csv字段（忽略大小写）
+                        if (skipCsvFields.any { it.equalsIgnoreCase(cleanHeaderForCheck) }) return
+                        // 跳过DB比对时也跳过的字段（清理BOM后比较）
+                        if (skipFieldsM.contains(cleanHeaderForCheck)) return
+
+                        // 【修改】优先从匹配的API订单对象获取值
+                        def apiValue = null
+                        if (matchedApiOrder != null) {
+                            apiValue = matchedApiOrder[cleanHeaderForCheck]
+                            if (apiValue == null) {
+                                apiValue = matchedApiOrder[header]
+                            }
+                        }
+                        // 未匹配到API订单时，回退到vars（兼容旧逻辑）
+                        if (apiValue == null) {
+                            apiValue = vars.get(cleanHeaderForCheck)
+                            if (apiValue == null) {
+                                apiValue = vars.get(header)
+                            }
+                        }
+                        def csvValue = matchedCsvRow[idx]
+
+                        if (apiValue == null) {
+                            csvFailures &lt;&lt; &quot;字段 [${cleanHeaderForCheck}]：API返回null，CSV=[${csvValue}]&quot;
+                            return
+                        }
+
+                        // 数值比较
+                        try {
+                            def apiNum = apiValue.toDouble()
+                            def csvNum = csvValue.toDouble()
+                            if (Math.abs(apiNum - csvNum) &gt; EPSILON) {
+                                csvFailures &lt;&lt; &quot;字段 [${cleanHeaderForCheck}] 数值不一致：API=[${apiValue}]，CSV=[${csvValue}]&quot;
+                            } else {
+                                csvSuccessFields &lt;&lt; &quot;${cleanHeaderForCheck} | API=${apiValue} CSV=${csvValue} | 数值一致&quot;
+                            }
+                            return
+                        } catch (Exception ignore) {}
+
+                        // 字符串比较
+                        def apiStr = apiValue.toString().trim()
+                        def csvStr = csvValue.toString().trim()
+                        if (apiStr != csvStr) {
+                            csvFailures &lt;&lt; &quot;字段 [${cleanHeaderForCheck}] 字符串不一致：API=[${apiValue}]，CSV=[${csvValue}]&quot;
+                        } else {
+                            csvSuccessFields &lt;&lt; &quot;${cleanHeaderForCheck} | API=${apiValue} CSV=${csvValue} | 字符串一致&quot;
+                        }
+                    }
+
+                    if (csvFailures.isEmpty()) {
+                        // CSV断言全部通过，覆盖DB失败结果
+                        failures.clear()
+                        infoMsgsM &lt;&lt; &quot;【CSV断言全部通过(共${csvSuccessFields.size()}个字段)】：\n  &quot; + csvSuccessFields.join(&quot;\n  &quot;)
+                        log.info(&quot;MT5 CSV断言全部通过，共${csvSuccessFields.size()}个字段一致&quot;)
+                    } else {
+                        // CSV断言也失败，展示详细信息（与DB比对格式一致）
+                        def csvInfoDetail = []
+                        csvInfoDetail &lt;&lt; &quot;\n【CSV断言失败(共${csvFailures.size()}处不一致)】\n  &quot; + csvFailures.join(&quot;\n  &quot;)
+                        if (csvSuccessFields) {
+                            csvInfoDetail &lt;&lt; &quot;\n【CSV比对成功字段(共${csvSuccessFields.size()}个)】：\n  &quot; + csvSuccessFields.join(&quot;\n  &quot;)
+                        }
+                        infoMsgsM &lt;&lt; csvInfoDetail.join(&quot;\n\n&quot;)
+                        failures.clear()
+                        failures.addAll(csvFailures)
+                    }
+                }
+            }
+        }
+    }
+}
+// ====== CSV降级断言结束 ======
+
+// 断言结果处理
+if (failures.isEmpty()) {
+    if (infoMsgsM) {
+        prev.setResponseMessage(&quot;比对成功 —— ${infoMsgsM.join(&apos;; &apos;)}&quot;)
+        log.info(&quot;MT5 历史订单补充信息：\n{}&quot;, infoMsgsM.join(&quot;\n&quot;))
+    } else {
+        prev.setResponseMessage(&quot;比对成功&quot;)
+    }
+    return
+} else {
+    def result = new AssertionResult()
+    result.setFailure(true)
+    result.setFailureMessage(&quot;\n 【MT5 API对比失败，共 ${failures.size()} 处不一致】\n&quot; + failures.join(&quot;\n&quot;) + (infoMsgsM ? &quot;\n\n---\n&quot; + infoMsgsM.join(&quot;\n&quot;) : &quot;&quot;))
+    
+    // 让采样器本身也标记为失败（标红）
+    prev.setSuccessful(false)
+  
+    prev.setResponseMessage(&quot;API对比失败，共 ${failures.size()} 处不一致&quot;)
+    vars.put(&quot;assert_details&quot;, failures.join(&quot;; &quot;) + (infoMsgsM ? &quot;;; &quot; + infoMsgsM.join(&quot;; &quot;) : &quot;&quot;))
+    prev.addAssertionResult(result)
+}</stringProp>
+                </JSR223Assertion>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+          </hashTree>
+        </hashTree>
+      </hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！自动执行禁用-17-2计算get_user_info-profit数值✅✅" enabled="false">
         <stringProp name="TestPlan.comments">可移植盈亏校验：保留原流程（初始Equity→开平仓→最终Equity→历史profit求和→对比）；环境地址、账号、品种和时间窗口可通过-Jprofit_check_* 覆盖；启动时执行前置配置校验。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
@@ -26005,7 +27186,7 @@ AssertionResult.setFailureMessage(finalReport)</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-稳定版本✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-稳定版本✅✅" enabled="true">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -26181,7 +27362,7 @@ props.put(&quot;CRM2.0middlewareip_file_version&quot;, vars.get(&quot;CRM2.0midd
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-最新✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-最新✅✅" enabled="true">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -26234,7 +27415,7 @@ props.put(&quot;CRM2.0middlewareip_file_version&quot;, vars.get(&quot;CRM2.0midd
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1获取挂单订单-数据库校验✅✅--22">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1获取挂单订单-数据库校验✅✅--22" enabled="true">
         <stringProp name="TestPlan.comments">新增挂单订单数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。
 
 -备注重要：20260618
@@ -31205,7 +32386,7 @@ if (pass) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="8符号规格和实时报价✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="8符号规格和实时报价✅✅" enabled="true">
         <stringProp name="TestPlan.comments">符号规格和实时报价字段校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比；支持按MT4、MT5、CSV分别手工配置跳过字段和逐字段百分比误差。严格区分字段存在但值为空与DB根本无此字段；API/DB均为空、API=0且DB字段存在但值为空时通过。point依据beta1.66.3契约按POW(10,-digits)生成并参与比较；MT5的volume_max、volume_min、volume_step使用DB原值除以10000后对比，MT4不缩放。接口保持 /crm20/get_symbol_ex?instanceid=${instanceid_val}&amp;name=${symbol_val}。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -32660,7 +33841,7 @@ mt5</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="12获取持仓订单get_position_info -20260612-验证成功✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="12获取持仓订单get_position_info -20260612-验证成功✅✅">
         <stringProp name="TestPlan.comments">get_position_info：按CSV数据行数循环；shujuku=1时DB/API按订单号匹配后逐字段对比，shujuku=0时CSV/API按订单号匹配后逐字段对比。只改本线程组。
 
 *** 备注：
@@ -33352,6 +34533,61 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="13激活归档用户✅✅">
+        <intProp name="ThreadGroup.num_threads">1</intProp>
+        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">false</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="循环控制器">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="13激活归档用户事务" enabled="true">
+          <boolProp name="TransactionController.parent">true</boolProp>
+          <boolProp name="TransactionController.includeTimers">true</boolProp>
+        </TransactionController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="激活归档用户" enabled="true">
+            <intProp name="HTTPSampler.connect_timeout">30000</intProp>
+            <intProp name="HTTPSampler.response_timeout">80000</intProp>
+            <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
+            <stringProp name="HTTPSampler.port">${port}</stringProp>
+            <stringProp name="HTTPSampler.protocol">http</stringProp>
+            <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+            <stringProp name="HTTPSampler.path">/crm20/set_archive_user</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+    &quot;login&quot;: &quot;200007&quot;,&#xd;
+    &quot;instanceid&quot;: &quot;MT5_1&quot;&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="响应断言" enabled="true">
+              <collectionProp name="Asserion.test_strings">
+                <stringProp name="1629530471">&quot;msg&quot;:&quot;ok</stringProp>
+              </collectionProp>
+              <stringProp name="Assertion.custom_message"></stringProp>
+              <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+              <boolProp name="Assertion.assume_success">false</boolProp>
+              <intProp name="Assertion.test_type">16</intProp>
+            </ResponseAssertion>
+            <hashTree/>
+          </hashTree>
+        </hashTree>
+      </hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="14中间件相关接口-测试环境-japser-20260615-验证成功✅✅">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -33363,7 +34599,7 @@ if (bad) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="！！14-1获取历史订单事务" enabled="true">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="！！14-1获取历史订单事务" enabled="false">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -36618,58 +37854,945 @@ vars.put(&quot;loop_count_恢复权限&quot;, String.valueOf(count + 1));
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="13激活归档用户✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！14-1获取历史订单事务-back002">
+        <stringProp name="TestPlan.comments">历史订单。单线程读到 CSV 文件结束，每条数据执行一次，首行自动取列名。shujuku=1 按实例查库，0 按 orderId 查接口并对比 CSV。API 顺序首个共同订单逐字段校验。MT4 使用 order，MT5 使用 Position。未提供 DB 列默认失败，请按需配置跳过。CSV 留空不校验，&lt;empty&gt; 校验空字符串，&lt;null&gt; 校验 null。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
-        <boolProp name="ThreadGroup.same_user_on_next_iteration">false</boolProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
-        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="循环控制器">
-          <stringProp name="LoopController.loops">1</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="逐行执行，CSV 到末尾停止">
+          <intProp name="LoopController.loops">-1</intProp>
           <boolProp name="LoopController.continue_forever">false</boolProp>
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="13激活归档用户事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="14-1获取历史订单事务-back002">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="激活归档用户">
-            <intProp name="HTTPSampler.connect_timeout">30000</intProp>
-            <intProp name="HTTPSampler.response_timeout">80000</intProp>
-            <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
-            <stringProp name="HTTPSampler.port">${port}</stringProp>
-            <stringProp name="HTTPSampler.protocol">http</stringProp>
-            <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
-            <stringProp name="HTTPSampler.path">/crm20/set_archive_user</stringProp>
-            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
-            <stringProp name="HTTPSampler.method">POST</stringProp>
-            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
-            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
-            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
-              <collectionProp name="Arguments.arguments">
-                <elementProp name="" elementType="HTTPArgument">
-                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                  <stringProp name="Argument.value">{&#xd;
-    &quot;login&quot;: &quot;200007&quot;,&#xd;
-    &quot;instanceid&quot;: &quot;MT5_1&quot;&#xd;
-}</stringProp>
-                  <stringProp name="Argument.metadata">=</stringProp>
-                </elementProp>
-              </collectionProp>
-            </elementProp>
-          </HTTPSamplerProxy>
+          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-获取历史订单get_history_position">
+            <stringProp name="delimiter">,</stringProp>
+            <stringProp name="fileEncoding">UTF-8</stringProp>
+            <stringProp name="filename">./获取历史订单get_history_position.csv</stringProp>
+            <boolProp name="ignoreFirstLine">false</boolProp>
+            <boolProp name="quotedData">true</boolProp>
+            <boolProp name="recycle">false</boolProp>
+            <stringProp name="shareMode">shareMode.all</stringProp>
+            <boolProp name="stopThread">true</boolProp>
+            <stringProp name="variableNames"></stringProp>
+            <stringProp name="TestPlan.comments">首行自动读取列名。UTF-8 逗号分隔，读取到文件末尾停止，不循环复用。</stringProp>
+          </CSVDataSet>
+          <hashTree/>
+          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="历史订单-查询时间范围（秒）" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="history14b2_from" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_from</stringProp>
+                <stringProp name="Argument.value">1780282092</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">沿用原历史订单起始时间，按经纪商原始秒值</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_to" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_to</stringProp>
+                <stringProp name="Argument.value">1827629292</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">沿用原历史订单结束时间，包含边界</stringProp>
+              </elementProp>
+            </collectionProp>
+          </Arguments>
+          <hashTree/>
+          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="历史订单-MT4/DB/API字段对比配置" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="history14b2_mt4_db_api_disabled_compare_fields" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt4_db_api_disabled_compare_fields</stringProp>
+                <stringProp name="Argument.value">timestamp,state,gw_order,activation,currency_source,currency_confidence,</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">仅作用于 MT4。默认不跳过，多个字段用逗号分隔。例 state,gw_order,activation。</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_mt4_db_api_field_tolerance_percent" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt4_db_api_field_tolerance_percent</stringProp>
+                <stringProp name="Argument.value">margin_rate=20%,net_profit_reporting=10%</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">仅作用于 MT4。例 commission=20%,swap=5%。默认 0，等于阈值通过。</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_mt4_db_snapshot_json" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt4_db_snapshot_json</stringProp>
+                <stringProp name="Argument.value"></stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">可选，独立历史快照 JSON。键为 实例:login:order，值可含 currency、money_scale、currency_source、currency_confidence。可补 TradeRecord 的 state、gw_order、activation。</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_mt4_db_currency_mode" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt4_db_currency_mode</stringProp>
+                <stringProp name="Argument.value">reference</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">reference 缺少成交快照时，仅在当日组与当前组一致时参考用户币种。snapshot 仅允许独立成交快照。缺少依据仍判失败。</stringProp>
+              </elementProp>
+            </collectionProp>
+          </Arguments>
+          <hashTree/>
+          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="历史订单-MT5/DB/API字段对比配置" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="history14b2_mt5_db_api_disabled_compare_fields" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt5_db_api_disabled_compare_fields</stringProp>
+                <stringProp name="Argument.value">currency_source,currency_confidence</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">仅作用于 MT5。默认不跳过，多个字段用逗号分隔。例 PriceCurrent,Storage。</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_mt5_db_api_field_tolerance_percent" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt5_db_api_field_tolerance_percent</stringProp>
+                <stringProp name="Argument.value">RateMargin=10%</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">仅作用于 MT5。例 Profit=3%,Storage=5%。默认 0，等于阈值通过。</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_mt5_db_snapshot_json" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt5_db_snapshot_json</stringProp>
+                <stringProp name="Argument.value"></stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">可选，独立历史快照 JSON。键为 实例:login:Position:Deal，值可含 currency、money_scale、currency_source、currency_confidence。</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_mt5_db_currency_mode" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_mt5_db_currency_mode</stringProp>
+                <stringProp name="Argument.value">reference</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">reference 缺少成交快照时，仅参考平仓当日唯一的日报币种。snapshot 仅允许独立成交快照。缺少依据仍判失败。</stringProp>
+              </elementProp>
+            </collectionProp>
+          </Arguments>
+          <hashTree/>
+          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="历史订单-CSV/API字段对比配置" enabled="true">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="history14b2_csv_api_disabled_compare_fields" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_csv_api_disabled_compare_fields</stringProp>
+                <stringProp name="Argument.value">timestamp,state,gw_order,activation,currency_source,currency_confidence,</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">默认不跳过。逗号分隔，如 currentPrice,mt4_state，* 只匹配订单号。</stringProp>
+              </elementProp>
+              <elementProp name="history14b2_csv_api_field_tolerance_percent" elementType="Argument">
+                <stringProp name="Argument.name">history14b2_csv_api_field_tolerance_percent</stringProp>
+                <stringProp name="Argument.value"></stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <stringProp name="Argument.desc">按字段设置，例 commission=20%,swap=5%。支持 5 或 5%，默认 0，以 CSV 绝对值为分母，等于阈值通过。swap 即 Storage。</stringProp>
+              </elementProp>
+            </collectionProp>
+          </Arguments>
+          <hashTree/>
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="初始化历史订单-检查CSV及误差配置" enabled="true">
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="script">import org.apache.jmeter.services.FileServer
+import org.apache.jmeter.save.CSVSaveService
+
+// 每次迭代先清除上一账号的查询结果。CSVDataSet 遇到短行时只覆盖前几列。
+vars.put(&apos;h14_ready&apos;,&apos;false&apos;)
+vars.remove(&apos;h14_rows&apos;)
+vars.remove(&apos;h14_case&apos;)
+vars.remove(&apos;h14_jdbc&apos;)
+vars.remove(&apos;h14_report&apos;)
+def headers = vars.getObject(&apos;h14_headers&apos;)
+if (!headers) {
+    def file = new File(FileServer.getFileServer().getBaseDir(), &apos;获取历史订单get_history_position.csv&apos;)
+    headers = file.withReader(&apos;UTF-8&apos;) { r -&gt; CSVSaveService.csvReadFile(r, &apos;,&apos; as char).toList() }
+    vars.putObject(&apos;h14_headers&apos;,headers)
+}
+def row = [:]
+headers.each { h -&gt;
+    row[h.replace(&apos;\uFEFF&apos;,&apos;&apos;).trim()] = vars.get(h) ?: &apos;&apos;
+    vars.remove(h)
+}
+if (!row.values().any { it.trim() }) {
+    SampleResult.setIgnore()
+    return
+}
+def check = { condition, message -&gt;
+    if (!condition) throw new IllegalArgumentException(message.toString())
+}
+try {
+    check(row.size()==headers.size() &amp;&amp; !row.containsKey(&apos;&apos;), &apos;CSV表头重复或为空&apos;)
+    String mode = row.shujuku?.trim()
+    String instance = (row.order_instanceid_val ?: row.instanceid_val ?: &apos;&apos;).trim().toUpperCase(Locale.ROOT)
+    String login = (row.order_login ?: row.login ?: &apos;&apos;).trim()
+    String id = (row.orderId ?: &apos;&apos;).trim()
+    def pools = [&apos;MT4_1&apos;: &apos;mysqlMT4&apos;, &apos;MT4_2&apos;: &apos;mt4demo_report_MT4_2&apos;, &apos;MT4_3&apos;: &apos;mt4demo_report_MT4_3&apos;, &apos;MT5_1&apos;: &apos;mysqlMT5&apos;, &apos;MT5_1_TS1&apos;: &apos;mt51ts1_report&apos;, &apos;MT5_1_TS2&apos;: &apos;mt51ts2_report&apos;]
+    check(mode in [&apos;0&apos;,&apos;1&apos;], &apos;shujuku 只能是 0 或 1&apos;)
+    check(pools.containsKey(instance), &quot;未知实例 &quot;+instance)
+    check(login ==~ /[1-9]\d*/, &apos;order_login 必须为正整数&apos;)
+    check(mode==&apos;1&apos; || id ==~ /[1-9]\d*/, &apos;CSV 校验必须填写正整数 orderId&apos;)
+    String platform = instance.substring(0,3).toLowerCase(Locale.ROOT)
+    String config = &apos;history14b2_&apos;+(mode==&apos;1&apos;?platform+&apos;_db_&apos;:&apos;csv_&apos;)
+    String prefix = config+&apos;api_&apos;
+    String currencyMode = mode==&apos;1&apos; ? (vars.get(config+&apos;currency_mode&apos;) ?: &apos;reference&apos;).trim().toLowerCase(Locale.ROOT) : &apos;csv&apos;
+    check(currencyMode in (mode==&apos;1&apos;?[&apos;reference&apos;,&apos;snapshot&apos;]:[&apos;csv&apos;]),config+&apos;currency_mode 仅支持 reference 或 snapshot&apos;)
+    def clean = { name -&gt; name.toString().trim().toLowerCase(Locale.ROOT).replaceFirst(/^mt[45]_/, &apos;&apos;).replace(&apos;_&apos;,&apos;&apos;) }
+    def field = { name -&gt;
+        def k = clean(name)
+        [pricecurrent:&apos;currentprice&apos;,swap:&apos;storage&apos;,swaps:&apos;storage&apos;,orderid:(platform==&apos;mt4&apos;?&apos;order&apos;:&apos;position&apos;),
+         orderlogin:&apos;login&apos;,ordersymbol:&apos;symbol&apos;][k] ?: k
+    }
+    def applies = { name -&gt; !(name ==~ /(?i)^mt[45]_.*/) || name.toLowerCase(Locale.ROOT).startsWith(platform+&apos;_&apos;) }
+    def options = { key -&gt; (vars.get(prefix+key) ?: &apos;&apos;).split(/[,，;；\r\n]+/).collect{it.trim()}.findAll{it} }
+    def skip = options(&apos;disabled_compare_fields&apos;).findAll(applies).collect(field) as Set
+    def pct = [:]
+    options(&apos;field_tolerance_percent&apos;).each { item -&gt;
+        def m = item =~ /^([\w]+)\s*[=＝:：]\s*(\d+(?:\.\d+)?|\.\d+)\s*[%％]?$/
+        check(m.matches(), &apos;误差配置格式错误 &apos;+item+&apos;，示例 commission=20%,swap=5%&apos;)
+        if (applies(m.group(1))) pct[field(m.group(1))] = new BigDecimal(m.group(2))
+    }
+    def expected = [:]
+    if (mode==&apos;0&apos;) {
+        row.each { h,v -&gt;
+            if (v!=&apos;&apos; &amp;&amp; !(h in [&apos;shujuku&apos;,&apos;order_instanceid_val&apos;,&apos;instanceid_val&apos;]) &amp;&amp; applies(h)) {
+                expected[field(h)] = v
+            }
+        }
+    }
+    def from = vars.get(&apos;history14b2_from&apos;)?.trim()
+    def to = vars.get(&apos;history14b2_to&apos;)?.trim()
+    check(from ==~ /\d{1,10}/ &amp;&amp; to ==~ /\d{1,10}/ &amp;&amp; from.toLong()&lt;=to.toLong(),&apos;from/to 应填写起止时间戳（秒）&apos;)
+    def data = [config:config,currencyMode:currencyMode,instance:instance,login:login,id:id,pool:pools[instance],mt4:platform==&apos;mt4&apos;,
+                db:mode==&apos;1&apos;,skip:skip,pct:pct,expected:expected,from:from,to:to]
+    vars.putObject(&apos;h14_case&apos;,data)
+    vars.put(&apos;h14_instance&apos;,instance)
+    vars.put(&apos;h14_login&apos;,login)
+    vars.put(&apos;h14_query&apos;,&apos;instanceid=&apos;+instance+&apos;&amp;login=&apos;+login+&apos;&amp;from=&apos;+from+&apos;&amp;to=&apos;+to+(data.db?&apos;&apos;:&apos;&amp;ticket=&apos;+id))
+    vars.put(&apos;h14_ready&apos;,&apos;true&apos;)
+    SampleResult.setResponseData(&apos;历史订单 | &apos;+instance+&apos; | login=&apos;+login+&apos; | &apos;+(data.db?&apos;JDBC=&apos;+data.pool:&apos;CSV订单号=&apos;+id)+&apos; | 误差(%)=&apos;+pct+&apos; | 跳过=&apos;+skip,&apos;UTF-8&apos;)
+} catch (IllegalArgumentException e) {
+    SampleResult.setSuccessful(false)
+    SampleResult.setResponseCode(&apos;400&apos;)
+    SampleResult.setResponseMessage(&apos;Invalid history CSV/config&apos;)
+    SampleResult.setResponseData(&apos;CSV 第 &apos;+(vars.getIteration()+1)+&apos; 行 | &apos;+e.message,&apos;UTF-8&apos;)
+}
+</stringProp>
+            <stringProp name="scriptLanguage">groovy</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="配置有效时查询历史订单" enabled="true">
+            <boolProp name="IfController.evaluateAll">false</boolProp>
+            <boolProp name="IfController.useExpression">true</boolProp>
+            <stringProp name="IfController.condition">${__groovy(vars.get(&apos;h14_ready&apos;) == &apos;true&apos;)}</stringProp>
+          </IfController>
           <hashTree>
-            <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="响应断言" enabled="true">
-              <collectionProp name="Asserion.test_strings">
-                <stringProp name="1629530471">&quot;msg&quot;:&quot;ok</stringProp>
-              </collectionProp>
-              <stringProp name="Assertion.custom_message"></stringProp>
-              <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
-              <boolProp name="Assertion.assume_success">false</boolProp>
-              <intProp name="Assertion.test_type">16</intProp>
-            </ResponseAssertion>
-            <hashTree/>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="shujuku=1 且实例为 MT4_1 才查询 mysqlMT4" enabled="true">
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">true</boolProp>
+              <stringProp name="IfController.condition">${__groovy(vars.getObject(&apos;h14_case&apos;).db &amp;&amp; vars.get(&apos;h14_instance&apos;) == &apos;MT4_1&apos;)}</stringProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询MT4_1历史订单-${h14_login}" enabled="true">
+                <stringProp name="dataSource">mysqlMT4</stringProp>
+                <stringProp name="query">SELECT ref.*,
+       CASE WHEN ref.h14_day_group IS NOT NULL
+                  AND ref.h14_day_group=TRIM(ref.h14_now_group)
+            THEN ref.h14_now_currency END AS h14_ref_currency
+FROM (
+SELECT t.*, u.`GROUP` AS h14_now_group,
+       NULLIF(UPPER(TRIM(u.CURRENCY)), &apos;&apos;) AS h14_now_currency,
+       (SELECT CASE WHEN COUNT(DISTINCT NULLIF(TRIM(d.`GROUP`),&apos;&apos;))=1 THEN MIN(NULLIF(TRIM(d.`GROUP`),&apos;&apos;)) END
+          FROM mt4_report.MT4_DAILY d
+         WHERE d.LOGIN=t.login AND d.`TIME` &gt;= DATE(t.h14_close_at)
+           AND d.`TIME` &lt; DATE_ADD(DATE(t.h14_close_at), INTERVAL 1 DAY)) AS h14_day_group
+FROM (
+SELECT TICKET AS `order`, LOGIN AS login, SYMBOL AS symbol, DIGITS AS digits,
+       CMD AS cmd, VOLUME AS volume, OPEN_PRICE AS open_price, SL AS sl, TP AS tp,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,OPEN_TIME) AS open_time,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,CLOSE_TIME) AS close_time, CLOSE_TIME AS h14_close_at,
+       CASE WHEN EXPIRATION IS NULL THEN NULL
+            WHEN YEAR(EXPIRATION)=0 THEN 0
+            ELSE TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,EXPIRATION) END AS expiration,
+       REASON AS reason, COMMISSION AS commission, COMMISSION_AGENT AS commission_agent,
+       SWAPS AS storage, CLOSE_PRICE AS close_price, CLOSE_PRICE AS current_price,
+       PROFIT AS profit, TAXES AS taxes, COMMENT AS comment, MAGIC AS magic,
+       MARGIN_RATE AS margin_rate, `TIMESTAMP` AS `timestamp`, GW_VOLUME AS gw_volume,
+       GW_OPEN_PRICE AS gw_open_price, GW_CLOSE_PRICE AS gw_close_price
+FROM mt4_report.MT4_TRADES
+WHERE LOGIN=? AND CMD IN (0,1) AND CLOSE_TIME &gt; &apos;1970-01-01 00:00:00&apos;
+) t
+LEFT JOIN mt4_report.MT4_USERS u ON u.LOGIN=t.login
+) ref
+ORDER BY ref.close_time DESC, ref.`order` DESC</stringProp>
+                <stringProp name="queryArguments">${h14_login}</stringProp>
+                <stringProp name="queryArgumentsTypes">BIGINT</stringProp>
+                <stringProp name="queryTimeout">60</stringProp>
+                <stringProp name="queryType">Prepared Select Statement</stringProp>
+                <stringProp name="resultSetHandler">Store as Object</stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultVariable">h14_rows</stringProp>
+                <stringProp name="variableNames"></stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="记录历史订单 JDBC 状态" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">vars.putObject(&apos;h14_jdbc&apos;,[ok:prev.isSuccessful(), message:prev.isSuccessful() ? &apos;&apos; :
+    prev.getResponseMessage()+&apos; | &apos;+prev.getResponseDataAsString().take(500)])</stringProp>
+                </JSR223PostProcessor>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="shujuku=1 且实例为 MT4_2 才查询 mt4demo_report_MT4_2" enabled="true">
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">true</boolProp>
+              <stringProp name="IfController.condition">${__groovy(vars.getObject(&apos;h14_case&apos;).db &amp;&amp; vars.get(&apos;h14_instance&apos;) == &apos;MT4_2&apos;)}</stringProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询MT4_2历史订单-${h14_login}" enabled="true">
+                <stringProp name="dataSource">mt4demo_report_MT4_2</stringProp>
+                <stringProp name="query">SELECT ref.*,
+       CASE WHEN NULLIF(ref.h14_day_group,&apos;&apos;) IS NOT NULL
+                  AND ref.h14_day_group=TRIM(ref.h14_now_group)
+            THEN ref.h14_now_currency END AS h14_ref_currency
+FROM (
+SELECT t.*, u.`GROUP` AS h14_now_group,
+       NULLIF(UPPER(TRIM(u.CURRENCY)), &apos;&apos;) AS h14_now_currency,
+       (SELECT CASE COUNT(DISTINCT NULLIF(TRIM(d.`GROUP`),&apos;&apos;))
+                 WHEN 0 THEN &apos;&apos;
+                 WHEN 1 THEN MIN(NULLIF(TRIM(d.`GROUP`),&apos;&apos;))
+                 ELSE NULL END
+          FROM mt4demo_report.mt4_daily d
+         WHERE d.LOGIN=t.login AND d.`TIME` &gt;= DATE(t.h14_close_at)
+           AND d.`TIME` &lt; DATE_ADD(DATE(t.h14_close_at), INTERVAL 1 DAY)) AS h14_day_group
+FROM (
+SELECT TICKET AS `order`, LOGIN AS login, SYMBOL AS symbol, DIGITS AS digits,
+       CMD AS cmd, VOLUME AS volume, OPEN_PRICE AS open_price, SL AS sl, TP AS tp,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,OPEN_TIME) AS open_time,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,CLOSE_TIME) AS close_time, CLOSE_TIME AS h14_close_at,
+       CASE WHEN EXPIRATION IS NULL THEN NULL
+            WHEN YEAR(EXPIRATION)=0 THEN 0
+            ELSE TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,EXPIRATION) END AS expiration,
+       REASON AS reason, COMMISSION AS commission, COMMISSION_AGENT AS commission_agent,
+       SWAPS AS storage, CLOSE_PRICE AS close_price, CLOSE_PRICE AS current_price,
+       PROFIT AS profit, TAXES AS taxes, COMMENT AS comment, MAGIC AS magic,
+       MARGIN_RATE AS margin_rate, `TIMESTAMP` AS `timestamp`, GW_VOLUME AS gw_volume,
+       GW_OPEN_PRICE AS gw_open_price, GW_CLOSE_PRICE AS gw_close_price
+FROM mt4demo_report.mt4_trades
+WHERE LOGIN=? AND CMD IN (0,1) AND CLOSE_TIME &gt; &apos;1970-01-01 00:00:00&apos;
+) t
+LEFT JOIN mt4demo_report.mt4_users u ON u.LOGIN=t.login
+) ref
+ORDER BY ref.close_time DESC, ref.`order` DESC</stringProp>
+                <stringProp name="queryArguments">${h14_login}</stringProp>
+                <stringProp name="queryArgumentsTypes">BIGINT</stringProp>
+                <stringProp name="queryTimeout">60</stringProp>
+                <stringProp name="queryType">Prepared Select Statement</stringProp>
+                <stringProp name="resultSetHandler">Store as Object</stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultVariable">h14_rows</stringProp>
+                <stringProp name="variableNames"></stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="记录历史订单 JDBC 状态" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">vars.putObject(&apos;h14_jdbc&apos;,[ok:prev.isSuccessful(), message:prev.isSuccessful() ? &apos;&apos; :
+    prev.getResponseMessage()+&apos; | &apos;+prev.getResponseDataAsString().take(500)])</stringProp>
+                </JSR223PostProcessor>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="shujuku=1 且实例为 MT4_3 才查询 mt4demo_report_MT4_3" enabled="true">
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">true</boolProp>
+              <stringProp name="IfController.condition">${__groovy(vars.getObject(&apos;h14_case&apos;).db &amp;&amp; vars.get(&apos;h14_instance&apos;) == &apos;MT4_3&apos;)}</stringProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询MT4_3历史订单-${h14_login}" enabled="true">
+                <stringProp name="dataSource">mt4demo_report_MT4_3</stringProp>
+                <stringProp name="query">SELECT ref.*,
+       CASE WHEN NULLIF(ref.h14_day_group,&apos;&apos;) IS NOT NULL
+                  AND ref.h14_day_group=TRIM(ref.h14_now_group)
+            THEN ref.h14_now_currency END AS h14_ref_currency
+FROM (
+SELECT t.*, u.`GROUP` AS h14_now_group,
+       NULLIF(UPPER(TRIM(u.CURRENCY)), &apos;&apos;) AS h14_now_currency,
+       (SELECT CASE COUNT(DISTINCT NULLIF(TRIM(d.`GROUP`),&apos;&apos;))
+                 WHEN 0 THEN &apos;&apos;
+                 WHEN 1 THEN MIN(NULLIF(TRIM(d.`GROUP`),&apos;&apos;))
+                 ELSE NULL END
+          FROM mt4demo_report.mt4_daily d
+         WHERE d.LOGIN=t.login AND d.`TIME` &gt;= DATE(t.h14_close_at)
+           AND d.`TIME` &lt; DATE_ADD(DATE(t.h14_close_at), INTERVAL 1 DAY)) AS h14_day_group
+FROM (
+SELECT TICKET AS `order`, LOGIN AS login, SYMBOL AS symbol, DIGITS AS digits,
+       CMD AS cmd, VOLUME AS volume, OPEN_PRICE AS open_price, SL AS sl, TP AS tp,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,OPEN_TIME) AS open_time,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,CLOSE_TIME) AS close_time, CLOSE_TIME AS h14_close_at,
+       CASE WHEN EXPIRATION IS NULL THEN NULL
+            WHEN YEAR(EXPIRATION)=0 THEN 0
+            ELSE TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,EXPIRATION) END AS expiration,
+       REASON AS reason, COMMISSION AS commission, COMMISSION_AGENT AS commission_agent,
+       SWAPS AS storage, CLOSE_PRICE AS close_price, CLOSE_PRICE AS current_price,
+       PROFIT AS profit, TAXES AS taxes, COMMENT AS comment, MAGIC AS magic,
+       MARGIN_RATE AS margin_rate, `TIMESTAMP` AS `timestamp`, GW_VOLUME AS gw_volume,
+       GW_OPEN_PRICE AS gw_open_price, GW_CLOSE_PRICE AS gw_close_price
+FROM mt4demo_report.mt4_trades
+WHERE LOGIN=? AND CMD IN (0,1) AND CLOSE_TIME &gt; &apos;1970-01-01 00:00:00&apos;
+) t
+LEFT JOIN mt4demo_report.mt4_users u ON u.LOGIN=t.login
+) ref
+ORDER BY ref.close_time DESC, ref.`order` DESC</stringProp>
+                <stringProp name="queryArguments">${h14_login}</stringProp>
+                <stringProp name="queryArgumentsTypes">BIGINT</stringProp>
+                <stringProp name="queryTimeout">60</stringProp>
+                <stringProp name="queryType">Prepared Select Statement</stringProp>
+                <stringProp name="resultSetHandler">Store as Object</stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultVariable">h14_rows</stringProp>
+                <stringProp name="variableNames"></stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="记录历史订单 JDBC 状态" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">vars.putObject(&apos;h14_jdbc&apos;,[ok:prev.isSuccessful(), message:prev.isSuccessful() ? &apos;&apos; :
+    prev.getResponseMessage()+&apos; | &apos;+prev.getResponseDataAsString().take(500)])</stringProp>
+                </JSR223PostProcessor>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="shujuku=1 且实例为 MT5_1 才查询 mysqlMT5" enabled="true">
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">true</boolProp>
+              <stringProp name="IfController.condition">${__groovy(vars.getObject(&apos;h14_case&apos;).db &amp;&amp; vars.get(&apos;h14_instance&apos;) == &apos;MT5_1&apos;)}</stringProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询MT5_1历史订单-${h14_login}" enabled="true">
+                <stringProp name="dataSource">mysqlMT5</stringProp>
+                <stringProp name="query">SELECT t.*, u.`Group` AS h14_now_group, g.cc AS h14_now_currency,
+       h.day_group AS h14_day_group, h.cc AS h14_day_currency,
+       COALESCE(h.cc_count,0) AS h14_day_cc_count,
+       CASE WHEN h.cc_count=1 THEN h.cc END AS h14_ref_currency
+FROM (
+SELECT Deal, Login, PositionID AS `Position`, `Entry`, `Action` AS DealSide,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`) AS TimeUpdate,
+       CASE WHEN YEAR(TimeMsc)=0 THEN TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`)*1000
+            ELSE TIMESTAMPDIFF(MICROSECOND,&apos;1970-01-01 00:00:00&apos;,TimeMsc) DIV 1000 END AS EventMs,
+       Symbol, Price AS PriceCurrent, PriceSL, PriceTP, Volume, Profit, Storage,
+       Commission, Reason, Digits, DigitsCurrency, ContractSize, RateMargin, RateProfit, ExpertID, Comment
+FROM mt5_report.mt5_deals
+WHERE Login=? AND PositionID&gt;0 AND `Action` IN (0,1) AND `Entry` IN (0,1,2,3)
+) t
+LEFT JOIN mt5_report.mt5_users u ON u.Login=t.Login
+LEFT JOIN (
+    SELECT `Group`, CASE WHEN COUNT(DISTINCT UPPER(TRIM(Currency)))=1
+                         THEN NULLIF(MIN(UPPER(TRIM(Currency))), &apos;&apos;) END AS cc
+    FROM mt5_report.mt5_groups GROUP BY `Group`
+) g ON g.`Group`=u.`Group`
+LEFT JOIN (
+    SELECT Login, CASE WHEN stamp&gt;=1000000000000 THEN stamp DIV 86400000 ELSE stamp DIV 86400 END AS broker_day,
+           CASE WHEN COUNT(DISTINCT grp)=1 THEN MIN(grp) END AS day_group,
+           COUNT(DISTINCT cc) AS cc_count,
+           CASE WHEN COUNT(DISTINCT cc)=1 THEN MIN(cc) END AS cc
+    FROM (
+        SELECT Login, `Datetime` AS stamp, `Group` AS grp, NULLIF(UPPER(TRIM(Currency)), &apos;&apos;) AS cc
+        FROM mt5_report.mt5_daily WHERE Login=?
+    ) snapshots
+    GROUP BY Login, broker_day
+) h ON h.Login=t.Login AND h.broker_day=(t.TimeUpdate DIV 86400)
+ORDER BY t.EventMs, t.Deal</stringProp>
+                <stringProp name="queryArguments">${h14_login},${h14_login}</stringProp>
+                <stringProp name="queryArgumentsTypes">BIGINT,BIGINT</stringProp>
+                <stringProp name="queryTimeout">60</stringProp>
+                <stringProp name="queryType">Prepared Select Statement</stringProp>
+                <stringProp name="resultSetHandler">Store as Object</stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultVariable">h14_rows</stringProp>
+                <stringProp name="variableNames"></stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="记录历史订单 JDBC 状态" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">vars.putObject(&apos;h14_jdbc&apos;,[ok:prev.isSuccessful(), message:prev.isSuccessful() ? &apos;&apos; :
+    prev.getResponseMessage()+&apos; | &apos;+prev.getResponseDataAsString().take(500)])</stringProp>
+                </JSR223PostProcessor>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="shujuku=1 且实例为 MT5_1_TS1 才查询 mt51ts1_report" enabled="true">
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">true</boolProp>
+              <stringProp name="IfController.condition">${__groovy(vars.getObject(&apos;h14_case&apos;).db &amp;&amp; vars.get(&apos;h14_instance&apos;) == &apos;MT5_1_TS1&apos;)}</stringProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询MT5_1_TS1历史订单-${h14_login}" enabled="true">
+                <stringProp name="dataSource">mt51ts1_report</stringProp>
+                <stringProp name="query">SELECT t.*, u.`Group` AS h14_now_group, g.cc AS h14_now_currency,
+       h.day_group AS h14_day_group, h.cc AS h14_day_currency,
+       COALESCE(h.cc_count,0) AS h14_day_cc_count,
+       CASE WHEN h.cc_count=1 THEN h.cc END AS h14_ref_currency
+FROM (
+SELECT Deal, Login, PositionID AS `Position`, `Entry`, `Action` AS DealSide,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`) AS TimeUpdate,
+       CASE WHEN YEAR(TimeMsc)=0 THEN TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`)*1000
+            ELSE TIMESTAMPDIFF(MICROSECOND,&apos;1970-01-01 00:00:00&apos;,TimeMsc) DIV 1000 END AS EventMs,
+       Symbol, Price AS PriceCurrent, PriceSL, PriceTP, Volume, Profit, Storage,
+       Commission, Reason, Digits, DigitsCurrency, ContractSize, RateMargin, RateProfit, ExpertID, Comment
+FROM mt51ts1_report.mt5_deals
+WHERE Login=? AND PositionID&gt;0 AND `Action` IN (0,1) AND `Entry` IN (0,1,2,3)
+UNION
+SELECT Deal, Login, PositionID AS `Position`, `Entry`, `Action` AS DealSide,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`) AS TimeUpdate,
+       CASE WHEN YEAR(TimeMsc)=0 THEN TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`)*1000
+            ELSE TIMESTAMPDIFF(MICROSECOND,&apos;1970-01-01 00:00:00&apos;,TimeMsc) DIV 1000 END AS EventMs,
+       Symbol, Price AS PriceCurrent, PriceSL, PriceTP, Volume, Profit, Storage,
+       Commission, Reason, Digits, DigitsCurrency, ContractSize, RateMargin, RateProfit, ExpertID, Comment
+FROM mt51ts1_report.mt5_deals_2026
+WHERE Login=? AND PositionID&gt;0 AND `Action` IN (0,1) AND `Entry` IN (0,1,2,3)
+) t
+LEFT JOIN mt51ts1_report.mt5_users u ON u.Login=t.Login
+LEFT JOIN (
+    SELECT `Group`, CASE WHEN COUNT(DISTINCT UPPER(TRIM(Currency)))=1
+                         THEN NULLIF(MIN(UPPER(TRIM(Currency))), &apos;&apos;) END AS cc
+    FROM mt51ts1_report.mt5_groups GROUP BY `Group`
+) g ON g.`Group`=u.`Group`
+LEFT JOIN (
+    SELECT Login, CASE WHEN stamp&gt;=1000000000000 THEN stamp DIV 86400000 ELSE stamp DIV 86400 END AS broker_day,
+           CASE WHEN COUNT(DISTINCT grp)=1 THEN MIN(grp) END AS day_group,
+           COUNT(DISTINCT cc) AS cc_count,
+           CASE WHEN COUNT(DISTINCT cc)=1 THEN MIN(cc) END AS cc
+    FROM (
+        SELECT Login, `Datetime` AS stamp, `Group` AS grp, NULLIF(UPPER(TRIM(Currency)), &apos;&apos;) AS cc
+        FROM mt51ts1_report.mt5_daily WHERE Login=?
+        UNION ALL
+        SELECT Login, `Datetime` AS stamp, `Group` AS grp, NULLIF(UPPER(TRIM(Currency)), &apos;&apos;) AS cc
+        FROM mt51ts1_report.mt5_daily_2026 WHERE Login=?
+    ) snapshots
+    GROUP BY Login, broker_day
+) h ON h.Login=t.Login AND h.broker_day=(t.TimeUpdate DIV 86400)
+ORDER BY t.EventMs, t.Deal</stringProp>
+                <stringProp name="queryArguments">${h14_login},${h14_login},${h14_login},${h14_login}</stringProp>
+                <stringProp name="queryArgumentsTypes">BIGINT,BIGINT,BIGINT,BIGINT</stringProp>
+                <stringProp name="queryTimeout">60</stringProp>
+                <stringProp name="queryType">Prepared Select Statement</stringProp>
+                <stringProp name="resultSetHandler">Store as Object</stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultVariable">h14_rows</stringProp>
+                <stringProp name="variableNames"></stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="记录历史订单 JDBC 状态" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">vars.putObject(&apos;h14_jdbc&apos;,[ok:prev.isSuccessful(), message:prev.isSuccessful() ? &apos;&apos; :
+    prev.getResponseMessage()+&apos; | &apos;+prev.getResponseDataAsString().take(500)])</stringProp>
+                </JSR223PostProcessor>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="shujuku=1 且实例为 MT5_1_TS2 才查询 mt51ts2_report" enabled="true">
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">true</boolProp>
+              <stringProp name="IfController.condition">${__groovy(vars.getObject(&apos;h14_case&apos;).db &amp;&amp; vars.get(&apos;h14_instance&apos;) == &apos;MT5_1_TS2&apos;)}</stringProp>
+            </IfController>
+            <hashTree>
+              <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询MT5_1_TS2历史订单-${h14_login}" enabled="true">
+                <stringProp name="dataSource">mt51ts2_report</stringProp>
+                <stringProp name="query">SELECT t.*, u.`Group` AS h14_now_group, g.cc AS h14_now_currency,
+       h.day_group AS h14_day_group, h.cc AS h14_day_currency,
+       COALESCE(h.cc_count,0) AS h14_day_cc_count,
+       CASE WHEN h.cc_count=1 THEN h.cc END AS h14_ref_currency
+FROM (
+SELECT Deal, Login, PositionID AS `Position`, `Entry`, `Action` AS DealSide,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`) AS TimeUpdate,
+       CASE WHEN YEAR(TimeMsc)=0 THEN TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`)*1000
+            ELSE TIMESTAMPDIFF(MICROSECOND,&apos;1970-01-01 00:00:00&apos;,TimeMsc) DIV 1000 END AS EventMs,
+       Symbol, Price AS PriceCurrent, PriceSL, PriceTP, Volume, Profit, Storage,
+       Commission, Reason, Digits, DigitsCurrency, ContractSize, RateMargin, RateProfit, ExpertID, Comment
+FROM mt51ts2_report.mt5_deals
+WHERE Login=? AND PositionID&gt;0 AND `Action` IN (0,1) AND `Entry` IN (0,1,2,3)
+UNION
+SELECT Deal, Login, PositionID AS `Position`, `Entry`, `Action` AS DealSide,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`) AS TimeUpdate,
+       CASE WHEN YEAR(TimeMsc)=0 THEN TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`)*1000
+            ELSE TIMESTAMPDIFF(MICROSECOND,&apos;1970-01-01 00:00:00&apos;,TimeMsc) DIV 1000 END AS EventMs,
+       Symbol, Price AS PriceCurrent, PriceSL, PriceTP, Volume, Profit, Storage,
+       Commission, Reason, Digits, DigitsCurrency, ContractSize, RateMargin, RateProfit, ExpertID, Comment
+FROM mt51ts2_report.mt5_deals_2024
+WHERE Login=? AND PositionID&gt;0 AND `Action` IN (0,1) AND `Entry` IN (0,1,2,3)
+UNION
+SELECT Deal, Login, PositionID AS `Position`, `Entry`, `Action` AS DealSide,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`) AS TimeUpdate,
+       CASE WHEN YEAR(TimeMsc)=0 THEN TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`)*1000
+            ELSE TIMESTAMPDIFF(MICROSECOND,&apos;1970-01-01 00:00:00&apos;,TimeMsc) DIV 1000 END AS EventMs,
+       Symbol, Price AS PriceCurrent, PriceSL, PriceTP, Volume, Profit, Storage,
+       Commission, Reason, Digits, DigitsCurrency, ContractSize, RateMargin, RateProfit, ExpertID, Comment
+FROM mt51ts2_report.mt5_deals_2025
+WHERE Login=? AND PositionID&gt;0 AND `Action` IN (0,1) AND `Entry` IN (0,1,2,3)
+UNION
+SELECT Deal, Login, PositionID AS `Position`, `Entry`, `Action` AS DealSide,
+       TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`) AS TimeUpdate,
+       CASE WHEN YEAR(TimeMsc)=0 THEN TIMESTAMPDIFF(SECOND,&apos;1970-01-01 00:00:00&apos;,`Time`)*1000
+            ELSE TIMESTAMPDIFF(MICROSECOND,&apos;1970-01-01 00:00:00&apos;,TimeMsc) DIV 1000 END AS EventMs,
+       Symbol, Price AS PriceCurrent, PriceSL, PriceTP, Volume, Profit, Storage,
+       Commission, Reason, Digits, DigitsCurrency, ContractSize, RateMargin, RateProfit, ExpertID, Comment
+FROM mt51ts2_report.mt5_deals_2026
+WHERE Login=? AND PositionID&gt;0 AND `Action` IN (0,1) AND `Entry` IN (0,1,2,3)
+) t
+LEFT JOIN mt51ts2_report.mt5_users u ON u.Login=t.Login
+LEFT JOIN (
+    SELECT `Group`, CASE WHEN COUNT(DISTINCT UPPER(TRIM(Currency)))=1
+                         THEN NULLIF(MIN(UPPER(TRIM(Currency))), &apos;&apos;) END AS cc
+    FROM mt51ts2_report.mt5_groups GROUP BY `Group`
+) g ON g.`Group`=u.`Group`
+LEFT JOIN (
+    SELECT Login, CASE WHEN stamp&gt;=1000000000000 THEN stamp DIV 86400000 ELSE stamp DIV 86400 END AS broker_day,
+           CASE WHEN COUNT(DISTINCT grp)=1 THEN MIN(grp) END AS day_group,
+           COUNT(DISTINCT cc) AS cc_count,
+           CASE WHEN COUNT(DISTINCT cc)=1 THEN MIN(cc) END AS cc
+    FROM (
+        SELECT Login, `Datetime` AS stamp, `Group` AS grp, NULLIF(UPPER(TRIM(Currency)), &apos;&apos;) AS cc
+        FROM mt51ts2_report.mt5_daily WHERE Login=?
+        UNION ALL
+        SELECT Login, `Datetime` AS stamp, `Group` AS grp, NULLIF(UPPER(TRIM(Currency)), &apos;&apos;) AS cc
+        FROM mt51ts2_report.mt5_daily_2025 WHERE Login=?
+        UNION ALL
+        SELECT Login, `Datetime` AS stamp, `Group` AS grp, NULLIF(UPPER(TRIM(Currency)), &apos;&apos;) AS cc
+        FROM mt51ts2_report.mt5_daily_2026 WHERE Login=?
+    ) snapshots
+    GROUP BY Login, broker_day
+) h ON h.Login=t.Login AND h.broker_day=(t.TimeUpdate DIV 86400)
+ORDER BY t.EventMs, t.Deal</stringProp>
+                <stringProp name="queryArguments">${h14_login},${h14_login},${h14_login},${h14_login},${h14_login},${h14_login},${h14_login}</stringProp>
+                <stringProp name="queryArgumentsTypes">BIGINT,BIGINT,BIGINT,BIGINT,BIGINT,BIGINT,BIGINT</stringProp>
+                <stringProp name="queryTimeout">60</stringProp>
+                <stringProp name="queryType">Prepared Select Statement</stringProp>
+                <stringProp name="resultSetHandler">Store as Object</stringProp>
+                <stringProp name="resultSetMaxRows"></stringProp>
+                <stringProp name="resultVariable">h14_rows</stringProp>
+                <stringProp name="variableNames"></stringProp>
+              </JDBCSampler>
+              <hashTree>
+                <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="记录历史订单 JDBC 状态" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">vars.putObject(&apos;h14_jdbc&apos;,[ok:prev.isSuccessful(), message:prev.isSuccessful() ? &apos;&apos; :
+    prev.getResponseMessage()+&apos; | &apos;+prev.getResponseDataAsString().take(500)])</stringProp>
+                </JSR223PostProcessor>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取历史订单-${h14_instance}-${h14_login}" enabled="true">
+              <intProp name="HTTPSampler.connect_timeout">30000</intProp>
+              <intProp name="HTTPSampler.response_timeout">80000</intProp>
+              <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
+              <stringProp name="HTTPSampler.port">${port}</stringProp>
+              <stringProp name="HTTPSampler.protocol">http</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">utf-8</stringProp>
+              <stringProp name="HTTPSampler.path">/crm20/get_history_position?${h14_query}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="用户定义的变量">
+                <collectionProp name="Arguments.arguments"/>
+              </elementProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="历史订单-首个共同订单逐字段校验（DB或CSV）" enabled="true">
+                <stringProp name="cacheKey">true</stringProp>
+                <stringProp name="filename"></stringProp>
+                <stringProp name="parameters"></stringProp>
+                <stringProp name="script">import groovy.json.JsonSlurper
+import org.apache.jmeter.samplers.SampleResult
+
+def c = vars.getObject(&apos;h14_case&apos;)
+def source = c.db ? &apos;DB&apos; : &apos;CSV&apos;
+def key = { name -&gt;
+    def k = name.toString().toLowerCase(Locale.ROOT).replace(&apos;_&apos;,&apos;&apos;)
+    [pricecurrent:&apos;currentprice&apos;,swap:&apos;storage&apos;,swaps:&apos;storage&apos;][k] ?: k
+}
+def normalize = { row -&gt; row.collectEntries { k,v -&gt; [(key(k)):v] } }
+def show = { v -&gt; v==null ? &apos;&lt;null&gt;&apos; : v==&apos;&apos; ? &apos;&lt;empty&gt;&apos; : v.toString() }
+def num = { v -&gt;
+    try { return new BigDecimal(v.toString().trim()) }
+    catch (NumberFormatException ignored) { return null }
+}
+def fmt = { n -&gt; n.stripTrailingZeros().toPlainString() }
+def ok=[], bad=[], skipped=[], formulas=[], indirect=[], missingEvidence=[]
+def info = [&quot;历史订单 API vs &quot;+source+&quot; | 实例=&quot;+c.instance+&quot; | login=&quot;+c.login+&quot; | CSV行=&quot;+(vars.getIteration()+1),
+            &quot;误差配置(%)=&quot;+c.pct+&quot; | 跳过配置=&quot;+c.skip]
+def check = { condition, message -&gt;
+    if (!condition) throw new IllegalArgumentException(message.toString())
+}
+def ticketKey = c.mt4 ? &apos;order&apos; : &apos;position&apos;
+try {
+    if (c.db) {
+        def status = vars.getObject(&apos;h14_jdbc&apos;)
+        check(status?.ok, &apos;JDBC执行失败 | &apos;+c.pool+&apos; | &apos;+(status?.message ?: &apos;未执行&apos;))
+        check(vars.getObject(&apos;h14_rows&apos;) instanceof List,&apos;JDBC没有返回结果集 | &apos;+c.pool)
+    }
+    check(prev.isSuccessful() &amp;&amp; prev.getResponseCode()==&apos;200&apos;,&apos;HTTP请求失败 | &apos;+prev.getResponseCode()+&apos; &apos;+prev.getResponseMessage())
+    def body = new JsonSlurper().parseText(prev.getResponseDataAsString())
+    check(body instanceof Map, &apos;接口响应不是JSON对象&apos;)
+    check(body.code?.toString()==&apos;0&apos;,&apos;接口业务失败 | code=&apos;+body.code+&apos; | msg=&apos;+body.msg)
+    check(body.data instanceof List,&apos;接口 data 不是数组 | msg=&apos;+body.msg)
+    def api = body.data
+    def db = c.db ? vars.getObject(&apos;h14_rows&apos;) : []
+    // MT5 同一个 Position 可以有多笔部分平仓，先保留全部平仓候选，按接口顺序选首个共同持仓。
+    def candidates = [:]
+    if (c.db) {
+        db.each { r -&gt;
+            def id = (c.mt4 ? r[&apos;order&apos;] : r[&apos;Position&apos;])?.toString()
+            if (id &amp;&amp; (c.mt4 || r[&apos;Entry&apos;]?.toString() in [&apos;1&apos;,&apos;2&apos;,&apos;3&apos;])) {
+                if (!candidates.containsKey(id)) candidates[id]=[]
+                candidates[id] &lt;&lt; r
+            }
+        }
+    }
+    def apiIds = api.collect { r -&gt; r instanceof Map ? normalize(r)[ticketKey]?.toString() : null }
+    int idx = apiIds.findIndexOf { id -&gt; id &amp;&amp; (c.db ? candidates.containsKey(id) : id==c.id) }
+    info &lt;&lt; (&apos;API记录数=&apos;+api.size()+&apos; | API订单号(前20)=&apos;+apiIds.take(20)+(c.db ?
+             &apos; | JDBC=&apos;+c.pool+&apos; | DB历史订单数=&apos;+candidates.size()+&apos; | DB订单号(前20)=&apos;+candidates.keySet().take(20) : &apos; | CSV订单号=&apos;+c.id))
+    check(idx&gt;=0, c.db ? &apos;接口和数据库数据记录没有匹配上订单号&apos; : &apos;CSV订单号和接口响应返回订单号没有匹配上&apos;)
+    def id = apiIds[idx]
+    def actual = api[idx]
+    info &lt;&lt; (&apos;匹配订单号=&apos;+id+&apos; | API第&apos;+(idx+1)+&apos;条 | 接口字段数=&apos;+actual.size())
+    def expected = c.expected
+    if (c.db &amp;&amp; c.mt4) expected = normalize(candidates[id].first())
+    if (c.db &amp;&amp; !c.mt4) {
+        def closes = candidates[id].unique(false) { it[&apos;Deal&apos;] }
+        def stamp = normalize(actual).timeupdate?.toString()
+        def sameTime = closes.findAll { it[&apos;TimeUpdate&apos;]?.toString()==stamp }
+        // 时间只用于区分同一持仓的多笔平仓，只有一笔时必须对比时间本身。
+        def close = closes.size()==1 ? closes[0] : (sameTime.size()==1 ? sameTime[0] : null)
+        check(close!=null, &apos;同一持仓多笔平仓，无法唯一定位 | Position=&apos;+id+&apos; | TimeUpdate=&apos;+stamp+&apos; | Deal=&apos;+closes.collect{it.Deal})
+        def before = { r -&gt; r.EventMs &lt; close.EventMs || (r.EventMs == close.EventMs &amp;&amp; r.Deal &lt; close.Deal) }
+        def opens = db.findAll { r -&gt; r.Position?.toString()==id &amp;&amp; r.Entry.toString() in [&apos;0&apos;,&apos;2&apos;] &amp;&amp; before(r) }
+        // 反转成交同时结束上一个方向并开启新方向。取本方向的第一笔入场。
+        def reversal = opens.findLastIndexOf { it.Entry.toString()==&apos;2&apos; }
+        def open = opens ? opens[Math.max(0,reversal)] : null
+        expected = normalize(close)
+        if (open) {
+            expected.timecreate=open.TimeUpdate
+            expected.priceopen=open.PriceCurrent
+            expected.action=open.DealSide
+        }
+        info &lt;&lt; (&apos;平仓Deal=&apos;+close.Deal+&apos; | 开仓Deal=&apos;+(open?.Deal ?: &apos;未找到&apos;)+&apos; | 开仓时间、价格和方向来自入场成交&apos;)
+    }
+    // 先查独立快照；间接核对仅使用 SQL 给出的唯一候选，不从 API 猜测币种来源和评分。
+    def origins=[:], unavailable=[:], tags=[:]
+    if (c.db) {
+        def putValue = { field,value,tag,why -&gt;
+            expected[field]=value
+            tags[field]=tag
+            origins[field]=why
+        }
+        def apiValues=normalize(actual)
+        def evidenceKey=c.instance+&apos;:&apos;+c.login+&apos;:&apos;+id+(c.mt4?&apos;&apos;:&apos;:&apos;+expected.deal)
+        def input=vars.get(c.config+&apos;snapshot_json&apos;)?.trim()
+        def snapshots=input ? new JsonSlurper().parseText(input) : [:]
+        check(snapshots instanceof Map,&apos;历史快照配置应为 JSON 对象&apos;)
+        def snap=snapshots.containsKey(evidenceKey) ? snapshots[evidenceKey] : [:]
+        check(snap instanceof Map,&apos;快照内容不是 JSON 对象 | &apos;+evidenceKey)
+        snap=normalize(snap)
+        info &lt;&lt; (&apos;配置=&apos;+c.config+&apos; | 币种模式=&apos;+c.currencyMode+&apos; | 历史快照键=&apos;+evidenceKey)
+        info &lt;&lt; (&apos;平仓当日组=&apos;+show(expected.h14daygroup)+(c.mt4?&apos;&apos;:&apos; | 日报币种=&apos;+show(expected.h14daycurrency))+
+                 &apos; | 当前组=&apos;+show(expected.h14nowgroup)+&apos; | 当前币种=&apos;+show(expected.h14nowcurrency))
+        def ccSource=&apos;成交快照&apos;
+        if (snap.containsKey(&apos;currency&apos;)) {
+            putValue(&apos;currency&apos;,snap.currency,&apos;快照期望&apos;,&apos;独立成交快照&apos;)
+        } else if (c.currencyMode==&apos;reference&apos; &amp;&amp; expected.h14refcurrency) {
+            ccSource=c.mt4?&apos;当日组与当前组相同，参考 MT4_USERS.CURRENCY&apos;:&apos;平仓当日 mt5_daily.Currency 唯一值&apos;
+            putValue(&apos;currency&apos;,expected.h14refcurrency,&apos;间接参考&apos;,ccSource+&apos;，未核实成交时快照&apos;)
+        } else {
+            def reason=c.currencyMode==&apos;snapshot&apos;?&apos;严格模式只接受独立成交快照&apos;:
+                (c.mt4?&apos;平仓当日组缺失、不唯一、已变更或当前币种缺失&apos;:
+                 (expected.h14daycccount?.toString()==&apos;0&apos; || !expected.h14daycccount?&apos;无有效平仓当日日报币种&apos;:&apos;同日存在多个币种&apos;))
+            unavailable.currency=reason+&apos;，无法确定历史币种&apos;
+            ccSource=&apos;API 声明，未独立核实&apos;
+        }
+        [&apos;currencysource&apos;,&apos;currencyconfidence&apos;].each { k -&gt;
+            if (snap.containsKey(k)) putValue(k,snap[k],&apos;快照期望&apos;,&apos;独立成交快照&apos;)
+            else unavailable[k]=&apos;数据库无此字段 | 需中间件成交快照，报表库无法确定&apos;+(k==&apos;currencysource&apos;?&apos;历史来源&apos;:&apos;可信度评分&apos;)
+        }
+        if (c.mt4) {
+            [&apos;state&apos;,&apos;gworder&apos;,&apos;activation&apos;].each { k -&gt;
+                if (snap.containsKey(k)) putValue(k,snap[k],&apos;快照期望&apos;,&apos;MT4 TradeRecord&apos;)
+            }
+            unavailable.state=&apos;数据库无此字段 | MT4_TRADES 缺少交易状态，用户 STATE 不代表订单状态&apos;
+            unavailable.gworder=&apos;数据库无此字段 | 需 TradeRecord 网关订单号&apos;
+            unavailable.activation=&apos;数据库无此字段 | 需 TradeRecord 激活标记&apos;
+            origins.timestamp=&apos;MT4_TRADES.TIMESTAMP 原值，1.66.61 对 timestamp 的描述为非零&apos;
+            tags.timestamp=&apos;DB&apos;
+        } else {
+            [&apos;expertpositionid&apos;,&apos;dealer&apos;,&apos;modificationflags&apos;,&apos;activationflags&apos;,&apos;activationmode&apos;,&apos;activationprice&apos;,&apos;activationtime&apos;].each {
+                putValue(it,0,&apos;文档期望&apos;,&apos;PositionMt5Legacy 历史接口固定值&apos;)
+            }
+        }
+        putValue(&apos;moneyunit&apos;,&apos;native&apos;,&apos;文档期望&apos;,&apos;NativeMoneyMetadata 固定值&apos;)
+        putValue(&apos;reportingcurrency&apos;,&apos;USD&apos;,&apos;文档期望&apos;,&apos;NativeMoneyMetadata 固定值&apos;)
+        // 金额取自成交记录。币种和评分的来源在报告中只显示一次。
+        def cc=(expected.containsKey(&apos;currency&apos;)?expected.currency:apiValues.currency)?.toString()?.trim()?.toUpperCase(Locale.ROOT)
+        def scale=[&apos;USD&apos;:1,&apos;USC&apos;:100][cc]
+        def hasCurrency=expected.containsKey(&apos;currency&apos;) || apiValues.containsKey(&apos;currency&apos;)
+        def hasConfidence=snap.containsKey(&apos;currencyconfidence&apos;) || apiValues.containsKey(&apos;currencyconfidence&apos;)
+        def confidence=num(snap.containsKey(&apos;currencyconfidence&apos;)?snap.currencyconfidence:apiValues.currencyconfidence)
+        def declared=snap.containsKey(&apos;moneyscale&apos;) ? num(snap.moneyscale) : num(apiValues.moneyscale)
+        def independent=[&apos;currency&apos;,&apos;currencyconfidence&apos;,&apos;moneyscale&apos;].every{snap.containsKey(it)}
+        def formulaTag=independent?&apos;快照计算&apos;:&apos;条件公式&apos;
+        def amounts=[profitreporting:&apos;profit&apos;,storagereporting:&apos;storage&apos;]
+        if (c.mt4) amounts += [commissionreporting:&apos;commission&apos;,commissionagentreporting:&apos;commissionagent&apos;,
+                               taxesreporting:&apos;taxes&apos;,netprofitreporting:&apos;net&apos;]
+        if (hasCurrency) putValue(&apos;moneyscale&apos;,scale,&apos;币种推导&apos;,show(cc)+&apos; 对应 &apos;+show(scale)+&apos;（USD=1，USC=100，其他为 null）&apos;)
+        else unavailable.moneyscale=&apos;缺少币种，无法推导 money_scale&apos;
+        def prerequisites=hasCurrency &amp;&amp; hasConfidence &amp;&amp; (snap.containsKey(&apos;moneyscale&apos;) || apiValues.containsKey(&apos;moneyscale&apos;))
+        if (!prerequisites) {
+            (amounts.keySet()+[&apos;iscent&apos;,&apos;normalizationcomplete&apos;]).each { unavailable[it]=&apos;缺少币种、缩放或可信度，无法计算&apos; }
+        } else {
+            def trusted=scale!=null &amp;&amp; confidence==100 &amp;&amp; declared==scale
+            def rule=scale==null?&apos;币种无法换算&apos;:confidence!=100?&apos;可信度未达到 100&apos;:declared!=scale?&apos;缩放与币种不匹配&apos;:&apos;可信度为 100 且缩放匹配&apos;
+            info &lt;&lt; (&apos;换算依据 | 币种=&apos;+show(cc)+&apos;（&apos;+ccSource+&apos;） | money_scale=&apos;+show(declared)+
+                     (snap.containsKey(&apos;moneyscale&apos;)?&apos;（快照）&apos;:&apos;（API）&apos;)+&apos; | currency_confidence=&apos;+show(confidence)+
+                     (snap.containsKey(&apos;currencyconfidence&apos;)?&apos;（快照）&apos;:&apos;（API）&apos;))
+            info &lt;&lt; (&apos;换算规则 | &apos;+rule+(trusted?&apos;，数据库原始金额 ÷ &apos;+scale:&apos;，报表金额应为 null&apos;))
+            if (!independent) info &lt;&lt; &apos;条件公式通过仅表示金额或标记符合上述条件，未独立验证全部快照参数。&apos;
+            putValue(&apos;iscent&apos;,trusted ? (cc==&apos;USC&apos;) : null,formulaTag,trusted?&apos;按币种判断是否为 USC&apos;:&apos;沿用未解析时为 null 的样例规则&apos;)
+            def raw=[:]
+            [&apos;profit&apos;,&apos;storage&apos;,&apos;commission&apos;,&apos;commissionagent&apos;,&apos;taxes&apos;].each { k -&gt; raw[k]=num(expected[k]) }
+            if (c.mt4 &amp;&amp; [&apos;profit&apos;,&apos;storage&apos;,&apos;commission&apos;].every {raw[it]!=null}) {
+                raw.net=raw.profit.add(raw.storage).add(raw.commission)
+            }
+            def complete=true
+            amounts.each { k,src -&gt;
+                def formula=src==&apos;net&apos;?&apos;(profit + storage + commission)&apos;:(src==&apos;commissionagent&apos;?&apos;commission_agent&apos;:src)
+                if (!trusted) {
+                    putValue(k,null,formulaTag,rule+&apos;，期望 null&apos;)
+                } else if (raw[src]==null) {
+                    complete=false
+                    unavailable[k]=&apos;数据库缺少有效金额，不能计算 &apos;+formula
+                } else {
+                    def value=raw[src].divide(new BigDecimal(scale.toString()))
+                    def operands=src==&apos;net&apos;?&apos;(&apos;+[raw.profit,raw.storage,raw.commission].collect{fmt(it)}.join(&apos; + &apos;)+&apos;)&apos;:fmt(raw[src])
+                    putValue(k,value,formulaTag,formula+&apos; / &apos;+scale+&apos; = &apos;+operands+&apos; / &apos;+scale+&apos; = &apos;+fmt(value))
+                }
+            }
+            if (complete) putValue(&apos;normalizationcomplete&apos;,trusted,formulaTag,rule)
+            else unavailable.normalizationcomplete=&apos;数据库原生金额缺失，无法核对归一化状态&apos;
+        }
+        // 只为 MT4 模拟库的 currency 补参考值。金额仍使用原有换算依据。
+        // 日报组为空串表示无有效组，NULL 表示存在多个组，后者禁止回退。
+        if (c.instance in [&apos;MT4_2&apos;,&apos;MT4_3&apos;] &amp;&amp; c.currencyMode==&apos;reference&apos; &amp;&amp;
+            !expected.containsKey(&apos;currency&apos;) &amp;&amp; apiValues.containsKey(&apos;currency&apos;)) {
+            def day=expected.h14daygroup
+            def current=expected.h14nowcurrency?.toString()?.trim()
+            if (day==&apos;&apos; &amp;&amp; current) {
+                putValue(&apos;currency&apos;,current,&apos;间接参考&apos;,&apos;平仓当日无有效组，取 mt4demo_report.mt4_users.CURRENCY 当前币种，未核实历史快照&apos;)
+            } else {
+                def why=day==null?&apos;平仓当日存在多个组&apos;:(!current?&apos;当前币种为空&apos;:&apos;平仓当日组与当前组不一致或当前组缺失&apos;)
+                unavailable.currency=why+&apos;，无法确定历史币种 | 当前币种=&apos;+show(current)
+            }
+        }
+    }
+
+
+    def seen = [] as Set
+    actual.each { name,a -&gt;
+        def k=key(name)
+        seen &lt;&lt; k
+        def has=expected.containsKey(k)
+        def b=expected[k]
+        def line=&apos;订单号=&apos;+id+&apos; | 字段=&apos;+name+&apos; | API=&apos;+show(a)+&apos; | &apos;+source+&apos;=&apos;+(has?show(b):&apos;&lt;field-missing&gt;&apos;)
+        def tag=tags[k]
+        def passed=tag==&apos;间接参考&apos;?indirect:(tag in [&apos;条件公式&apos;,&apos;快照计算&apos;,&apos;币种推导&apos;]?formulas:ok)
+        if (tag) line=&apos;订单号=&apos;+id+&apos; | 字段=&apos;+name+&apos; | API=&apos;+show(a)+&apos; | &apos;+tag+&apos;=&apos;+show(b)+&apos; | &apos;+origins[k]
+        if (c.skip.contains(k) || c.skip.contains(&apos;*&apos;)) { skipped &lt;&lt; line+&apos; | 已配置跳过&apos;; return }
+        if (!has) {
+            if (c.db) missingEvidence &lt;&lt; line+&apos; | &apos;+(unavailable[k] ?: &apos;数据库无此字段&apos;)
+            else skipped &lt;&lt; line+&apos; | CSV 未填写期望值&apos;
+            return
+        }
+        if (!c.db &amp;&amp; b in [&apos;&lt;empty&gt;&apos;,&apos;&lt;null&gt;&apos;]) {
+            def match = b==&apos;&lt;empty&gt;&apos; ? a==&apos;&apos; : a==null
+            (match?passed:bad) &lt;&lt; line+(match?&apos; | 空值类型一致，通过&apos;:&apos; | 空值类型不一致&apos;)
+            return
+        }
+        // 契约要求 JSON null 的派生字段不能把 0 或空字符串当成 null。
+        if (origins.containsKey(k) &amp;&amp; b==null) {
+            if (a==null) passed &lt;&lt; line+&apos; | 均为 null，通过&apos;
+            else bad &lt;&lt; line+&apos; | 应返回 null&apos;
+            return
+        }
+        def blankA = a==null || a==&apos;&apos;
+        def blankB = b==null || b==&apos;&apos;
+        if (blankA || blankB) {
+            if (blankA &amp;&amp; blankB) passed &lt;&lt; line+&apos; | API 和 &apos;+source+&apos; 返回都是为空，通过&apos;
+            else bad &lt;&lt; line+&apos; | 仅一侧为空&apos;
+            return
+        }
+        def x=num(a), y=num(b)
+        if (x!=null &amp;&amp; y!=null &amp;&amp; !(k in [&apos;symbol&apos;,&apos;comment&apos;,&apos;currency&apos;,&apos;reportingcurrency&apos;])) {
+            BigDecimal diff=x.subtract(y).abs()
+            BigDecimal pct=c.pct[k] ?: BigDecimal.ZERO
+            // 交叉相乘判定，显示用百分比的舍入不参与判定。
+            def scaled=diff.multiply(100G as BigDecimal)
+            def limit=y.abs().multiply(pct)
+            def pass=scaled.compareTo(limit)&lt;=0
+            def relative=y.signum()==0 ? (diff.signum()==0?&apos;0%&apos;:&apos;无法计算&apos;) :
+                         fmt(scaled.divide(y.abs(),java.math.MathContext.DECIMAL128))+&apos;%&apos;
+            def reason=pass ? (scaled.compareTo(limit)==0?&apos;误差等于&apos;:&apos;误差小于&apos;) : &apos;误差超过&apos;
+            def note = y.signum()==0 ? &apos;基准为0，须完全相等&apos; : reason+fmt(pct)+&apos;%&apos;
+            if (diff.signum()==0 &amp;&amp; pct.signum()==0) note=&apos;数值相等&apos;
+            (pass?passed:bad) &lt;&lt; line+&apos; | 差值=&apos;+fmt(diff)+&apos; | 相对误差=&apos;+relative+&apos; | &apos;+note+(pass?&apos;，通过&apos;:&apos;，失败&apos;)
+        } else {
+            def match=a.toString()==b.toString()
+            (match?passed:bad) &lt;&lt; line+(match?&apos; | 一致，通过&apos;:&apos; | 不一致&apos;)
+        }
+    }
+    if (!c.db) {
+        expected.each { k,v -&gt;
+            if (!seen.contains(k)) {
+                def line=&apos;订单号=&apos;+id+&apos; | 字段=&apos;+k+&apos; | API=&lt;field-missing&gt; | CSV=&apos;+show(v)
+                if (c.skip.contains(k) || c.skip.contains(&apos;*&apos;)) skipped &lt;&lt; line+&apos; | 已配置跳过&apos;
+                else bad &lt;&lt; line+&apos; | 接口无此字段&apos;
+            }
+        }
+    }
+} catch (Exception e) {
+    bad &lt;&lt; (e.message ?: e.toString())
+    if (!(e instanceof IllegalArgumentException)) log.error(&apos;历史订单校验异常&apos;,e)
+}
+def successCount=ok.size()+formulas.size()+indirect.size()
+def failed=bad.size()+missingEvidence.size()
+info &lt;&lt; (&apos;状态=&apos;+(failed?&apos;FAIL&apos;:&apos;PASS&apos;)+&apos; | 成功=&apos;+successCount+&apos; | 失败=&apos;+failed+&apos; | 跳过=&apos;+skipped.size())
+if (c.db) info &lt;&lt; (&apos;失败中，差异或执行错误=&apos;+bad.size()+&apos;，缺少依据=&apos;+missingEvidence.size()+
+    &apos; | 成功中，间接核对=&apos;+indirect.size()+&apos;，公式校验=&apos;+formulas.size())
+def lines=info+[&apos;&apos;,&apos;【失败字段】差异或执行错误&apos;]+bad
+if (missingEvidence) lines+=[&apos;&apos;,&apos;【失败字段】缺少比对依据，尚不能判定接口错误&apos;]+missingEvidence
+lines+=[&apos;&apos;,&apos;【成功字段】&apos;+(c.db?&apos;数据库、独立快照或文档固定值&apos;:&apos;CSV 对比&apos;)]+ok
+if (indirect) lines+=[&apos;&apos;,&apos;【成功字段】间接核对，未核实成交快照&apos;]+indirect
+if (formulas) lines+=[&apos;&apos;,&apos;【成功字段】公式校验&apos;]+formulas
+def report=(lines+[&apos;&apos;,&apos;【跳过字段】&apos;]+skipped).join(&apos;\n&apos;)
+vars.put(&apos;h14_report&apos;,report)
+def detail = new SampleResult()
+detail.sampleStart()
+detail.setSampleLabel(&apos;历史订单 &apos;+source+&apos;/API 字段对比结果&apos;)
+detail.setDataType(SampleResult.TEXT)
+detail.setResponseCode(failed?&apos;500&apos;:&apos;200&apos;)
+detail.setResponseMessage(failed?&apos;History comparison failed&apos;:&apos;History comparison passed&apos;)
+detail.setSuccessful(failed==0)
+detail.setResponseData(report,&apos;UTF-8&apos;)
+detail.sampleEnd()
+prev.addSubResult(detail)
+AssertionResult.setFailure(failed&gt;0)
+if (failed) AssertionResult.setFailureMessage(report)
+</stringProp>
+                <stringProp name="scriptLanguage">groovy</stringProp>
+              </JSR223Assertion>
+              <hashTree/>
+            </hashTree>
           </hashTree>
         </hashTree>
       </hashTree>
@@ -37548,7 +39671,7 @@ FROM mt5_users WHERE  login = 4109;</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！17-1优化脚本获取用户信息-数据校验✅✅-22" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！17-1优化脚本获取用户信息-数据校验✅✅-22">
         <stringProp name="TestPlan.comments">get_user_info：按 获取用户信息-数据校验.csv 数据行数循环；shujuku=1时按完整实例ID精确路由数据库（MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，兼容MT5_TS2）并逐字段DB/API对比；shujuku=0时按当前CSV行做CSV/API对比。BrokerRecomputeUnavailableReason纳入比较；MT5的ZIPCode必须返回并与DB/CSV对比；MT4若返回zipcode也与数据库ZIPCODE列对比，邮编单边为空判失败。API与DB字段均为空判定通过（备注：API 和 DB 返回都是为空，通过），DB结果无字段判定失败（备注：数据库无此字段）；所有字段含邮编均支持跳过配置。三个Groovy业务脚本已内嵌到JMX，不再依赖jmeter_scripts目录；CSV可与JMX同目录或通过-Juser_info_csv_path指定。只修改本线程组。
 
 （profit  是动态数值，在CSV 设置跳过了）
@@ -43311,7 +45434,7 @@ SampleResult.setResponseData(finalReport, &apos;UTF-8&apos;)</stringProp>
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="22交易大赛-批量查询账户的余额、净值、信用额、保证金和账户币种等资金信息✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="22交易大赛-批量查询账户的余额、净值、信用额、保证金和账户币种等资金信息✅✅" enabled="true">
         <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询账户的余额、净值、信用额、保证金和账户币种等资金信息.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /v1/accounts/query 并逐字段进行 DB/API 校验；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应字段、类型、币种与 money_scale 语义依据 mt-hub-openapi-20260910.html（1.66.11）。严格区分数据库字段不存在与字段值为空。LoopController使用字符码44解析CSV首列，避免JMeter把Groovy代码中的逗号误判为__groovy函数参数分隔符。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -46297,7 +48420,7 @@ log.info(message)</stringProp>
               <stringProp name="TestPlan.comments">只控制calc_open_notional_value_usd/API_open_notional_value_usd及calc_close_notional_value_usd/API_close_notional_value_usd；与普通DB/API、CSV/API误差配置相互独立。</stringProp>
             </Arguments>
             <hashTree/>
-            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="符号规格和实时报价-数据库校验-${instance_id}-${symbol}">
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="符号规格和实时报价-数据库校验-${instance_id}-${symbol}" enabled="true">
               <intProp name="HTTPSampler.connect_timeout">30000</intProp>
               <intProp name="HTTPSampler.response_timeout">50000</intProp>
               <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -47547,7 +49670,7 @@ log.info(report)
 </stringProp>
         </JSR223Listener>
         <hashTree/>
-        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树-23专用完整明细（服务器XML JTL）">
+        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树-23专用完整明细（服务器XML JTL）" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
             <name>saveConfig</name>
@@ -49549,7 +51672,7 @@ log.info(report)
         </ResultCollector>
         <hashTree/>
       </hashTree>
-      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="聚合报告">
+      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="聚合报告" enabled="true">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>

@@ -1,0 +1,11 @@
+shujuku,order_instanceid_val,order_login,orderId,order_symbol,digits,is_cent,currency_confidence,reason,money_unit,currency_source,profit,currency,comment,profit_reporting,money_scale,storage,reporting_currency,storage_reporting,volume,normalization_complete,mt5_Action,mt5_ActivationTime,mt5_ActivationPrice,mt5_RateMargin,mt5_TimeUpdate,mt5_PriceTP,mt5_ActivationFlags,mt5_ActivationMode,mt5_TimeCreate,mt5_ExpertID,mt5_ModificationFlags,mt5_ContractSize,mt5_PriceOpen,mt5_ExpertPositionID,mt5_DigitsCurrency,mt5_PriceSL,mt5_PriceCurrent,mt5_Dealer,mt4_magic,mt4_gw_volume,mt4_margin_rate,mt4_open_time,mt4_taxes,mt4_commission_agent,mt4_gw_close_price,mt4_close_price,mt4_sl,mt4_commission,mt4_state,mt4_open_price,mt4_timestamp,mt4_commission_agent_reporting,mt4_close_time,mt4_taxes_reporting,mt4_net_profit_reporting,mt4_gw_open_price,mt4_commission_reporting,mt4_gw_order,mt4_expiration,mt4_cmd,mt4_current_price,mt4_tp,mt4_activation
+1,MT5_1,880023,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,MT4_1,5233,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,MT4_1,1104,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,MT5_1,4088,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,MT4_2,89100106,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,MT4_3,89005549,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,MT5_1_TS1,7800112,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,MT5_1_TS2,197349,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+0,MT5_1,880023,1879903,BTCUSTcent,2,<null>,50,2,native,current_group_at_backfill,12.47,USC,<empty>,<null>,100,-0.01,USD,<null>,200,false,0,0,0,1,1781152986,0,0,0,1781089484,0,0,1,61609.18,0,2,0,62232.92,0,,,,,,,,,,,,,,,,,,,,,,,,,
+0,MT4_1,5233,619283,EURUSD,5,false,100,2,native,broker_group_snapshot,0,USD,close hedge by #619180,0,1,0,USD,0,0,true,,,,,,,,,,,,,,,,,,,0,0,1.08546,1796878437,0,0,0,1.08546,0,0,5,1.08546,0,0,1796878440,0,0,0,0,0,0,1,1.08546,0,0
