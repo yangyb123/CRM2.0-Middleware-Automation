@@ -30562,7 +30562,7 @@ if (!failures.isEmpty()) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3获取持仓订单-数据库校验✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3获取持仓订单-数据库校验✅✅">
         <stringProp name="TestPlan.comments">新增持仓订单数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。SQL保留 SELECT mt.* 查询所有字段，并额外提供接口字段别名用于对比。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -30574,12 +30574,12 @@ if (!failures.isEmpty()) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="3获取持仓订单-数据库校验事务" enabled="true">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="3获取持仓订单-数据库校验事务">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-获取持仓订单数据库校验" enabled="true">
+          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV 数据文件设置-获取持仓订单数据库校验">
             <stringProp name="delimiter">,</stringProp>
             <stringProp name="fileEncoding">UTF-8</stringProp>
             <stringProp name="filename">./获取持仓订单-数据库校验.csv</stringProp>
@@ -30763,14 +30763,14 @@ ORDER BY mt.TimeUpdateMsc DESC, mt.TimeCreateMsc DESC</stringProp>
             </JDBCSampler>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取持仓订单-数据库校验-${position_check_login}-${order_instanceid_val}" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取持仓订单-数据库校验-${position_check_login}-${order_instanceid_val}">
             <intProp name="HTTPSampler.connect_timeout">30000</intProp>
             <intProp name="HTTPSampler.response_timeout">80000</intProp>
             <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
             <stringProp name="HTTPSampler.port">${port}</stringProp>
             <stringProp name="HTTPSampler.protocol">http</stringProp>
             <stringProp name="HTTPSampler.contentEncoding">utf-8</stringProp>
-            <stringProp name="HTTPSampler.path">/crm20/get_position_ex?instanceid=${order_instanceid_val}&amp;login=${position_check_login}</stringProp>
+            <stringProp name="HTTPSampler.path">/crm20/get_position_ex?instanceid=${order_instanceid_val}&amp;login=${position_check_login}&amp;_limit=200</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
@@ -31894,7 +31894,7 @@ if (failCount &gt; 0) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！5跨所有实例的账户级财务指标(权益:利润、利润率)✅✅---22" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！5跨所有实例的账户级财务指标(权益:利润、利润率)✅✅---22">
         <stringProp name="TestPlan.comments">！！！！！5跨所有实例的账户级财务指标(权益:利润、利润率)--222 ✅-验证通过 -20260612-验证成功-最新-001
 新增跨所有实例账户级财务指标数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。
 数据库按完整实例ID精确路由：MT4_1→mysqlMT4；MT5_1→mysqlMT5；MT4_2→mt4demo_report_MT4_2；MT4_3→mt4demo_report_MT4_3；MT5_1_TS1→mt51ts1_report；MT5_1_TS2→mt51ts2_report。</stringProp>
@@ -31908,7 +31908,7 @@ if (failCount &gt; 0) {
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="5跨所有实例的账户级财务指标(权益:利润、利润率)事务" enabled="true">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="5跨所有实例的账户级财务指标(权益:利润、利润率)事务">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -32028,7 +32028,7 @@ log.info(&apos;account metrics init | shujuku=&apos; + shujuku + &apos; | platfo
             <stringProp name="IfController.condition">${__groovy(vars.get(&apos;acct_metrics_shujuku&apos;) == &apos;1&apos;)}</stringProp>
           </IfController>
           <hashTree>
-            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="辅助接口-get_position_ex持仓数量-${acct_metrics_login}-${order_instanceid_val}" enabled="true">
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="辅助接口-get_position_ex持仓数量-${acct_metrics_login}-${order_instanceid_val}">
               <intProp name="HTTPSampler.connect_timeout">3000</intProp>
               <intProp name="HTTPSampler.response_timeout">5000</intProp>
               <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -32197,7 +32197,7 @@ WHERE mt.LOGIN = ?</stringProp>
             <stringProp name="IfController.condition">${__groovy(vars.get(&apos;acct_metrics_shujuku&apos;) == &apos;1&apos; &amp;&amp; ((vars.get(&apos;acct_metrics_instanceid&apos;) ?: &apos;&apos;).toUpperCase() ==~ /MT5_1(_TS(1|2))?/))}</stringProp>
           </IfController>
           <hashTree>
-            <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询${acct_metrics_instanceid}账户级财务指标-${acct_metrics_login}" enabled="true">
+            <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC Request-查询${acct_metrics_instanceid}账户级财务指标-${acct_metrics_login}">
               <stringProp name="dataSource">${acct_metrics_db_pool}</stringProp>
               <stringProp name="query">SELECT
   mt.*,
@@ -32285,7 +32285,7 @@ WHERE mt.Login = ?</stringProp>
             </JDBCSampler>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="账户级财务指标-数据库校验-${acct_metrics_login}-${order_instanceid_val}" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="账户级财务指标-数据库校验-${acct_metrics_login}-${order_instanceid_val}">
             <stringProp name="TestPlan.comments">  ${middlewareip}   ${CRM2.0middlewareip}</stringProp>
             <intProp name="HTTPSampler.connect_timeout">3000</intProp>
             <intProp name="HTTPSampler.response_timeout">5000</intProp>
@@ -32303,7 +32303,7 @@ WHERE mt.Login = ?</stringProp>
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree>
-            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="数据库或CSV字段对比断言-账户级财务指标" enabled="true">
+            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="数据库或CSV字段对比断言-账户级财务指标">
               <stringProp name="cacheKey">true</stringProp>
               <stringProp name="filename"></stringProp>
               <stringProp name="parameters"></stringProp>
