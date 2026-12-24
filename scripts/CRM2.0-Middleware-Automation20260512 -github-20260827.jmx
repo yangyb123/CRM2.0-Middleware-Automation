@@ -6,6 +6,7 @@
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
         <collectionProp name="Arguments.arguments"/>
       </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
     </TestPlan>
     <hashTree>
       <JDBCDataSource guiclass="TestBeanGUI" testclass="JDBCDataSource" testname="JDBC Connection Configuration" enabled="false">
@@ -49607,7 +49608,7 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
           <stringProp name="connectionProperties"></stringProp>
         </JDBCDataSource>
         <hashTree/>
-        <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="交易大赛V1历史生命周期-可迁移CSV路径配置">
+        <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="交易大赛V1历史生命周期-可迁移CSV路径配置" enabled="true">
           <collectionProp name="Arguments.arguments">
             <elementProp name="competition_history_csv_file" elementType="Argument">
               <stringProp name="Argument.name">competition_history_csv_file</stringProp>
@@ -49624,12 +49625,12 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
           </collectionProp>
         </Arguments>
         <hashTree/>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="历史生命周期CSV路径自检、加载及执行次数初始化">
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="历史生命周期CSV路径自检、加载及执行次数初始化" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="filename"></stringProp>
             <stringProp name="parameters"></stringProp>
@@ -49745,7 +49746,7 @@ try {
             <stringProp name="scriptLanguage">groovy</stringProp>
           </JSR223Sampler>
           <hashTree/>
-          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="按同一CSV执行DB聚合及CSV逐行用例">
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="按同一CSV执行DB聚合及CSV逐行用例" enabled="true">
             <stringProp name="LoopController.loops">${competition_history_case_total}</stringProp>
             <boolProp name="LoopController.continue_forever">false</boolProp>
           </LoopController>
@@ -50001,7 +50002,7 @@ if (runCase.mode == &apos;DB&apos;) {
         target[loginKey] = String.valueOf(account.instance_id)
     }
     // 时间边界先转换成SQL常量，再直接比较原始时间列，避免在WHERE中包裹TIMESTAMPDIFF而阻断索引范围扫描。
-    def sqlUtcDateTime = { long ms -&gt; &quot;TIMESTAMPADD(MICROSECOND, &quot; + ((ms % 1000L) * 1000L) + &quot;, TIMESTAMPADD(SECOND, &quot; + (ms / 1000L) + &quot;, TIMESTAMP(&apos;1970-01-01 00:00:00&apos;)))&quot; }
+    def sqlUtcDateTime = { long ms -&gt; &quot;TIMESTAMPADD(MICROSECOND, &quot; + ((ms % 1000L) * 1000L) + &quot;, TIMESTAMPADD(SECOND, &quot; + Math.floorDiv(ms, 1000L) + &quot;, TIMESTAMP(&apos;1970-01-01 00:00:00&apos;)))&quot; }
     String fromSqlDateTime = fromTime &gt; 0L ? sqlUtcDateTime(fromTime) : null
     String toSqlDateTime = toTime &gt; 0L ? sqlUtcDateTime(toTime) : null
     String mt4CloseMs = &quot;CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, mt.CLOSE_TIME) / 1000 AS UNSIGNED)&quot;
@@ -50038,6 +50039,7 @@ LEFT JOIN mt4_report.MT4_USERS u ON u.LOGIN = mt.LOGIN
 WHERE ${where.join(&apos; AND &apos;)}
 &quot;&quot;&quot;.trim()
     }
+String ocOpenUntil = &apos;&apos;
     if (mt5Map) {
         String loginSql = mt5Map.keySet().join(&apos;,&apos;)
         String instanceExpr = instanceCase(&apos;d.Login&apos;, mt5Map)
@@ -50050,6 +50052,7 @@ WHERE ${where.join(&apos; AND &apos;)}
         String mt5ToExclusive = toTime &gt; 0L &amp;&amp; toTime &lt; Long.MAX_VALUE ? sqlUtcDateTime(toTime + 1L) : null
         if (mt5ToExclusive) dealWhere &lt;&lt; &apos;d.TimeMsc &lt; &apos; + mt5ToExclusive
         String openToWhere = mt5ToExclusive ? &apos; AND od.TimeMsc &lt; &apos; + mt5ToExclusive : &apos;&apos;
+        if (needOpenFee &amp;&amp; mt5ToExclusive) ocOpenUntil = &apos; AND h.TimeMsc &lt; &apos; + mt5ToExclusive
         String fees = feeProjection([commission:&apos;d.Commission&apos;, swap:&apos;d.Storage&apos;])
         String feeJoin = &apos;&apos;
         if (granularity == &apos;position&apos; &amp;&amp; feeFields) {
@@ -50085,6 +50088,16 @@ LEFT JOIN LATERAL (
 ) lifecycle_fee ON TRUE
 &quot;&quot;&quot;.trim()
         }
+        String originalOpenJoin = needOpenFee ? &apos;&apos; : &quot;&quot;&quot;
+LEFT JOIN (
+  SELECT od.Login, od.PositionID,
+    SUM(od.Price * (CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END)) / NULLIF(SUM(CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END), 0) AS open_price,
+    MIN(CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, od.TimeMsc) / 1000 AS UNSIGNED)) AS open_time_ms
+  FROM mt5_report.mt5_deals od
+  WHERE od.Login IN (${loginSql}) AND od.PositionID &gt; 0 AND od.Action IN (0,1) AND od.Entry = 0 AND (od.VolumeExt &gt; 0 OR od.Volume &gt; 0)${openToWhere}
+  GROUP BY od.Login, od.PositionID
+) op ON op.Login = d.Login AND op.PositionID = d.PositionID
+&quot;&quot;&quot;
         routeSqlParts &lt;&lt; &quot;&quot;&quot;
 SELECT
   ${instanceExpr} AS instance_id,
@@ -50098,23 +50111,16 @@ SELECT
   d.Symbol AS symbol,
   CAST(NULL AS CHAR) AS symbol_id,
   ${closedVolume} AS volume_lots,
-  op.open_price AS open_price,
+  ${needOpenFee ? &apos;&apos; : &apos;op.open_price AS open_price,&apos;}
   d.Price AS close_price,
-  op.open_time_ms AS open_time_ms,
+  ${needOpenFee ? &apos;&apos; : &apos;op.open_time_ms AS open_time_ms,&apos;}
   ${eventMs} AS close_time_ms,
   d.Profit AS profit, ${fees}
   COALESCE(UPPER(TRIM(NULLIF(curr.Currency, &apos;&apos;))), UPPER(TRIM(NULLIF(grp.Currency, &apos;&apos;)))) AS account_currency,
   CASE WHEN d.ContractSize &gt; 0 THEN d.ContractSize END AS contract_size,
   UPPER(TRIM(NULLIF(sym.CurrencyProfit, &apos;&apos;))) AS currency_profit
 FROM mt5_report.mt5_deals d
-LEFT JOIN (
-  SELECT od.Login, od.PositionID,
-    SUM(od.Price * (CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END)) / NULLIF(SUM(CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END), 0) AS open_price,
-    MIN(CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, od.TimeMsc) / 1000 AS UNSIGNED)) AS open_time_ms
-  FROM mt5_report.mt5_deals od
-  WHERE od.Login IN (${loginSql}) AND od.PositionID &gt; 0 AND od.Action IN (0,1) AND od.Entry = 0 AND (od.VolumeExt &gt; 0 OR od.Volume &gt; 0)${openToWhere}
-  GROUP BY od.Login, od.PositionID
-) op ON op.Login = d.Login AND op.PositionID = d.PositionID
+${originalOpenJoin}
 LEFT JOIN (
   /* ACCOUNT_CURRENCY_LATEST_NON_EMPTY_V2：最新日报的Currency可能为空；按账户选择最近一条非空币种记录。 */
   SELECT d1.Login, MAX(UPPER(TRIM(d1.Currency))) AS Currency
@@ -50148,9 +50154,12 @@ WHERE ${dealWhere.join(&apos; AND &apos;)}
     }
     String schema = routeSchemas[route]
     String routeQuery = &apos;SELECT * FROM (&apos; + routeSqlParts.join(&apos; UNION ALL &apos;) + &apos;) competition_history ORDER BY close_time_ms DESC, instance_id ASC, login ASC, position_id ASC, deal_ticket ASC LIMIT &apos; + dbMaxRows
-// MQ-147：先限制待比对平仓行，再按账号和持仓回取完整成交历史。开仓和之前的部分平仓可早于请求下限。
-// 每个仓位的事件只传一次。顺序由 Groovy 按 TimeMsc、Deal 恢复，不能依赖 JSON_ARRAYAGG 的顺序。
+// MQ-147：先按原顺序和行数上限选出待核对的平仓成交，再回查这些仓位。
+// 同一次成交历史聚合返回开仓均价、时间、手续费证据。开仓统计保持原 Login+PositionID 口径，
+// 费用仅使用同 Symbol 的有效 Deal。时间下限不裁掉历史开仓和早期平仓，分页不参与分摊。
 if (mt5Map &amp;&amp; needOpenFee) {
+    String firstLeg = &apos;h.Entry = 0 AND (h.VolumeExt &gt; 0 OR h.Volume &gt; 0)&apos; + ocOpenUntil
+    String weight = &apos;(CASE WHEN h.VolumeExt &gt; 0 THEN h.VolumeExt / 100000000.0 ELSE h.Volume / 10000.0 END)&apos;
     routeQuery = &quot;&quot;&quot;
 WITH oc_page AS (
     ${routeQuery}
@@ -50159,23 +50168,26 @@ WITH oc_page AS (
     FROM oc_page GROUP BY login, oc_position, symbol
 ), oc_history AS (
     SELECT k.login, k.oc_position, k.symbol, k.carrier,
+           SUM(CASE WHEN ${firstLeg} THEN h.Price * ${weight} END)
+             / NULLIF(SUM(CASE WHEN ${firstLeg} THEN ${weight} END),0) AS open_price,
+           MIN(CASE WHEN ${firstLeg} THEN CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, h.TimeMsc) / 1000 AS UNSIGNED) END) AS open_time_ms,
            CAST(JSON_ARRAYAGG(JSON_ARRAY(
-               CAST(h.TimeMsc AS CHAR), CAST(h.Deal AS CHAR), h.Entry,
+               CAST(h.TimeMsc AS CHAR), CAST(CASE WHEN h.Symbol = k.symbol THEN h.Deal ELSE 0 END AS CHAR), h.Entry,
                CAST(h.VolumeExt AS CHAR), CAST(h.Volume AS CHAR),
                CAST(h.VolumeClosedExt AS CHAR), CAST(h.VolumeClosed AS CHAR),
                CAST(h.Commission AS CHAR), h.DigitsCurrency
            )) AS CHAR) AS oc_events
     FROM oc_keys k
-    JOIN mt5_report.mt5_deals h
-      ON h.Login = k.login AND h.PositionID = k.oc_position AND h.Symbol = k.symbol
-    WHERE h.Action IN (0,1) AND h.Entry IN (0,1,2,3) AND h.Deal &gt; 0
+    JOIN mt5_report.mt5_deals h ON h.Login = k.login AND h.PositionID = k.oc_position
+    WHERE h.Action IN (0,1) AND h.Entry IN (0,1,2,3)
+      AND (h.Entry = 0 OR (h.Symbol = k.symbol AND h.Deal &gt; 0))
     GROUP BY k.login, k.oc_position, k.symbol, k.carrier
 )
-SELECT c.*, hist.oc_events
+SELECT c.*, hist.open_price, hist.open_time_ms,
+       CASE WHEN hist.carrier = c.deal_ticket THEN hist.oc_events END AS oc_events
 FROM oc_page c
 LEFT JOIN oc_history hist
-  ON hist.login = c.login AND hist.oc_position = c.oc_position
- AND hist.symbol = c.symbol AND hist.carrier = c.deal_ticket
+  ON hist.login = c.login AND hist.oc_position = c.oc_position AND hist.symbol = c.symbol
 ORDER BY c.close_time_ms DESC, c.instance_id ASC, c.login ASC, c.position_id ASC, c.deal_ticket ASC
 &quot;&quot;&quot;.trim()
 }
@@ -50183,6 +50195,7 @@ ORDER BY c.close_time_ms DESC, c.instance_id ASC, c.login ASC, c.position_id ASC
     if (route in [&apos;MT4_2&apos;,&apos;MT4_3&apos;]) {
         routeSql[route] = routeSql[route].replace(schema + &apos;.MT4_TRADES&apos;, schema + &apos;.mt4_trades&apos;).replace(schema + &apos;.MT4_USERS&apos;, schema + &apos;.mt4_users&apos;)
     }
+    vars.put(&apos;oc_source_&apos; + route, schema + (mt5Map ? &apos;.mt5_deals&apos; : (route == &apos;MT4_1&apos; ? &apos;.MT4_TRADES&apos; : &apos;.mt4_trades&apos;)))
     }
 }
 String detailSql = routeSql.collect { String route, String query -&gt; route + &apos; =&gt; &apos; + query }.join(&apos; | &apos;)
@@ -50351,46 +50364,74 @@ SampleResult.setResponseData(report + &apos;\n\n【请求Body】\n&apos; + reque
                 <stringProp name="script">List&lt;String&gt; routes = [&apos;MT4_1&apos;,&apos;MT4_2&apos;,&apos;MT4_3&apos;,&apos;MT5_1&apos;,&apos;MT5_1_TS1&apos;,&apos;MT5_1_TS2&apos;]
 List&lt;Map&gt; merged = []
 List&lt;String&gt; counts = []
-// 仅使用本实例 JDBC 证据。返回值缺键代表没有计算依据，键存在且值为 null 代表文档约定的缺开仓情形。
-// MQ-147：用 1e-8 手为整数单位；半值远离零。最后一笔取余，反手新仓不重复计费。
-def allocateOpeningFees = { List events -&gt;
-    Map shares = [:]
-    List closedTickets = []
+// MQ-147。成交仅在各自实例内按 Deal 定位，时间相同则按数字票号排序。
+// 保存用于计算的原始量和金额，展示时才格式化，避免为每笔历史成交创建长报告。
+def allocateOpeningFees = { List events, Map targets -&gt;
+    List&lt;Map&gt; legRows = []
     BigDecimal volume = 0G, closed = 0G, pool = 0G, paid = 0G
-    boolean incomplete = false
-    def byId = { Object x -&gt; new BigInteger(x.toString()) }
-    events.sort { a,b -&gt; (a[0] &lt;=&gt; b[0]) ?: (byId(a[1]) &lt;=&gt; byId(b[1])) }
+    Map basis = null, gap = null
+    int openCount = 0
+    for (def e : events) {
+        if (!(e instanceof List) || e.size() != 9 || e.contains(null))
+            throw new IllegalArgumentException(&apos;MT5 开仓手续费来源列缺失&apos;)
+        e[1] = new BigInteger(e[1].toString())
+    }
+    events.sort { a,b -&gt; (a[0] &lt;=&gt; b[0]) ?: (a[1] &lt;=&gt; b[1]) }
     for (List e : events) {
-        if (e.size() != 9 || e.contains(null)) throw new IllegalArgumentException(&apos;MT5 开仓手续费来源列缺失&apos;)
+        if (e[1].signum() &lt;= 0) continue  // 非本品种的开仓只用于原有开仓价统计
         String deal = e[1].toString()
         int entry = e[2] as int
         BigDecimal qty = new BigDecimal(e[3].toString())
-        if (qty.signum() == 0) qty = new BigDecimal(e[4].toString()).movePointRight(4)
+        boolean ext = qty.signum() &gt; 0
+        if (!ext) qty = new BigDecimal(e[4].toString()).movePointRight(4)
         if (entry == 0) {
             if (qty.signum() &lt;= 0) continue
-            volume = volume - closed + qty
-            pool = pool - paid + new BigDecimal(e[7].toString())
+            BigDecimal carry = pool - paid
+            BigDecimal charge = new BigDecimal(e[7].toString())
+            BigDecimal stillOpen = volume - closed
+            volume = stillOpen + qty
+            pool = carry + charge
+            basis = [ticket:deal, count:++openCount, charge:charge, carry:carry, prior:stillOpen,
+                     qty:qty, ext:ext, pool:pool, volume:volume]
             paid = 0G
             closed = 0G
             continue
         }
         BigDecimal units = new BigDecimal(e[5].toString())
-        if (units.signum() == 0) units = new BigDecimal(e[6].toString()).movePointRight(4)
-        if (units.signum() == 0) units = entry == 2 &amp;&amp; volume &gt; closed ? (volume-closed).min(qty) : qty
+        String source = &apos;VolumeClosedExt&apos;
+        if (units.signum() == 0) {
+            units = new BigDecimal(e[6].toString()).movePointRight(4)
+            source = &apos;VolumeClosed&apos;
+        }
+        if (units.signum() == 0) {
+            units = entry == 2 &amp;&amp; volume &gt; closed ? (volume-closed).min(qty) : qty
+            source = ext ? &apos;VolumeExt&apos; : &apos;Volume&apos;
+            if (units != qty) source += &apos;与余仓取小&apos;
+        }
         if (units.signum() &lt;= 0) continue
-        closedTickets.add(deal)
         closed += units
-        if (incomplete || volume.signum() &lt;= 0 || closed &gt; volume) {
-            // 后续超平也说明本仓位此前缺少开仓成交，不能用已知的部分金额冒充完整基准。
-            if (!incomplete) closedTickets.each { String ticket -&gt; shares[ticket] = null }
-            shares[deal] = null
-            incomplete = true
+        Map target = targets[deal]
+        if (target != null) legRows.add(target)
+        if (gap != null || volume.signum() &lt;= 0 || closed &gt; volume) {
+            if (gap == null) {
+                gap = [gap:volume.signum() &lt;= 0 ? &apos;缺少开仓成交&apos; : &apos;累计平仓手数超过已知开仓手数&apos;,
+                       deal:deal,known:volume,closed:closed]
+                legRows.each { Map r -&gt; r.open_commission = null; r.__oc = gap }
+            } else if (target != null) {
+                target.open_commission = null
+                target.__oc = gap
+            }
         } else {
             int digits = e[8] as int
             if (digits &lt; 0 || digits &gt; 30) throw new IllegalArgumentException(&apos;DigitsCurrency 超出范围: &apos;+digits)
-            BigDecimal cumulative = (entry == 2 || closed == volume) ? pool :
+            boolean finalClose = entry == 2 || closed == volume
+            BigDecimal cumulative = finalClose ? pool :
                 pool.multiply(closed).divide(volume, digits, java.math.RoundingMode.HALF_UP)
-            shares[deal] = cumulative - paid
+            if (target != null) {
+                target.open_commission = cumulative - paid
+                target.__oc = [basis:basis, entry:entry, units:units, source:source, digits:digits,
+                               closed:closed, paid:paid, cumulative:cumulative, finalClose:finalClose]
+            }
             paid = cumulative
         }
         if (entry == 2) {
@@ -50398,31 +50439,35 @@ def allocateOpeningFees = { List events -&gt;
             closed = 0G
             pool = 0G
             paid = 0G
-            closedTickets.clear()
-            incomplete = false
+            basis = [ticket:deal, reversal:true, pool:pool, volume:volume]
+            openCount = 0
+            legRows.clear()
+            gap = null
         }
     }
-    shares
 }
 def applyOpeningFees = { List rows -&gt;
-    Map byTicket = [:]
+    // 一组成交明细仅从 carrier 行读取一次。未匹配、来源损坏不能补为 null。
+    Map positions = [:].withDefault { [:] }
+    for (Map row : rows) {
+        positions[row.position_id][row.deal_ticket.toString()] = row
+        row.remove(&apos;oc_position&apos;)
+    }
     def parser = new groovy.json.JsonSlurper()
     for (Map row : rows) {
         def raw = row.remove(&apos;oc_events&apos;)
-        row.remove(&apos;oc_position&apos;)
         if (raw == null) continue
+        Map targets = positions[row.position_id]
         try {
             String json = raw instanceof byte[] ? new String((byte[])raw, &apos;UTF-8&apos;) : raw.toString()
-            Map amounts = allocateOpeningFees(parser.parseText(json) as List)
-            byTicket.putAll(amounts)
+            allocateOpeningFees(parser.parseText(json) as List, targets)
         } catch (Exception ex) {
-            // 证据损坏时不补 null。未形成字段的行由费用断言判为数据库无此字段。
+            targets.values().each { Map r -&gt;
+                r.remove(&apos;open_commission&apos;)
+                r.__oc = [error:&apos;成交明细解析或计算失败：&apos;+ex.class.simpleName]
+            }
             log.warn(&apos;open_commission 无法计算: &apos;+row.instance_id+&apos; / &apos;+row.position_id+&apos; / &apos;+ex.message)
         }
-    }
-    for (Map row : rows) {
-        String ticket = row.deal_ticket.toString()
-        if (byTicket.containsKey(ticket)) row.open_commission = byTicket[ticket]
     }
 }
 routes.each { String route -&gt;
@@ -51662,6 +51707,47 @@ dbRows.eachWithIndex{Map r,int j-&gt;if(!used.contains(j)){unmatchedDbCount++;Ma
 
 // HISTORY_TRADE_CONTEXT_V1: 为每条可定位的字段明细统一补充账户、订单、持仓及生命周期上下文，不改变原有比对结果。
 def reportValue={Object v,boolean integerId-&gt;String text=integerId?idText(v):(blank(v)?&apos;&apos;:String.valueOf(v).trim());text?:&apos;&lt;empty&gt;&apos;}
+// 在 field/API/DB 后直接放分摊过程，保证在查看结果树中能按字段查到计算依据。
+def openFeeTrace = { Map row -&gt;
+    if (fieldSkipped(&apos;open_commission&apos;)) return &apos;已配置跳过，未计算开仓手续费&apos;
+    if (!dbMode) return &apos;取值来源=CSV.open_commission（第&apos; + vars.get(&apos;competition_history_csv_line_no&apos;) + &apos;行）&apos;
+    if (!row) return &apos;无唯一匹配的数据库记录，未计算&apos;
+    String instance = String.valueOf(row.instance_id).toUpperCase(Locale.ROOT)
+    String table = vars.get(&apos;oc_source_&apos; + instance)
+    if (!table &amp;&amp; instance == &apos;MT5_TS2&apos;) table = vars.get(&apos;oc_source_MT5_1_TS2&apos;)
+    if (!table) table = instance + (instance.startsWith(&apos;MT4&apos;) ? &apos;.MT4_TRADES&apos; : &apos;.mt5_deals&apos;)
+    if (instance.startsWith(&apos;MT4&apos;)) {
+        return &apos;计算=MT4规则固定0，手续费已计入 &apos; + table + &apos;.COMMISSION，不再分摊&apos;
+    }
+    String source = &apos;来源=&apos; + table + &apos;.Commission&apos;
+    Map tr = row.__oc as Map
+    if (!tr) return source + &apos; | 未取得对应成交的分摊明细&apos;
+    if (tr.error) return source + &apos; | &apos; + tr.error
+    if (tr.gap) return &apos;计算=null（&apos; + tr.gap + &apos;，证据Deal=&apos; + tr.deal +
+        &apos;，已知开仓=&apos; + numText(tr.known.movePointLeft(8)) + &apos;手，累计平仓=&apos; +
+        numText(tr.closed.movePointLeft(8)) + &apos;手） | &apos; + source
+    Map o = tr.basis
+    String c = numText(o.pool), v = numText(o.volume.movePointLeft(8))
+    String cur = numText(tr.closed.movePointLeft(8)), before = numText((tr.closed-tr.units).movePointLeft(8))
+    String paid = numText(tr.paid), amount = numText(row.open_commission)
+    String process
+    if (tr.finalClose) {
+        process = (tr.entry == 2 ? &apos;反手取余&apos; : &apos;清仓取余&apos;) + &apos;：&apos; + c + &apos; - (&apos; + paid + &apos;) = &apos; + amount
+    } else {
+        process = &apos;ROUND(&apos; + c + &apos;×&apos; + cur + &apos;/&apos; + v + &apos;,&apos; + tr.digits + &apos;) - ROUND(&apos; +
+            c + &apos;×&apos; + before + &apos;/&apos; + v + &apos;,&apos; + tr.digits + &apos;) = &apos; + numText(tr.cumulative) +
+            &apos; - (&apos; + paid + &apos;) = &apos; + amount
+    }
+    String origin = o.reversal ? &apos;反手Deal=&apos; + o.ticket + &apos;，新仓开仓费从0起算&apos; :
+        (o.count &gt; 1 ? &apos;最近加仓Deal=&apos; : &apos;开仓Deal=&apos;) + o.ticket + &apos;，Commission=&apos; + numText(o.charge) +
+        &apos;，&apos; + (o.ext ? &apos;VolumeExt&apos; : &apos;Volume&apos;) + &apos;折合&apos; + numText(o.qty.movePointLeft(8)) + &apos;手&apos; +
+        (o.count &gt; 1 || o.prior.signum() &gt; 0 ? &apos;，加仓前余费=&apos; + numText(o.carry) +
+            &apos;，余仓=&apos; + numText(o.prior.movePointLeft(8)) + &apos;手&apos; : &apos;&apos;)
+    &apos;计算=&apos; + process + &apos; | &apos; + source + &apos; | &apos; + origin + &apos; | 待分摊C=&apos; + c +
+        &apos;，基准V=&apos; + v + &apos;手，本笔&apos; + tr.source + &apos;折合&apos; + numText(tr.units.movePointLeft(8)) +
+        &apos;手，累计平仓=&apos; + before + &apos;→&apos; + cur + &apos;手，DigitsCurrency=&apos; + tr.digits +
+        &apos;，平仓Deal=&apos; + row.deal_ticket + &apos;，Entry=&apos; + tr.entry
+}
 def withHistoryTradeContext={String line-&gt;
     if(!line)return line
     if(line.contains(&apos;NOTIONAL_CALC_PRINT_V3&apos;)||line.contains(&apos;NOTIONAL_CALC_PRINT_V4&apos;))return line.replace(&apos;NOTIONAL_CALC_PRINT_V3 | &apos;,&apos;&apos;).replace(&apos;NOTIONAL_CALC_PRINT_V4 | &apos;,&apos;&apos;)
@@ -51702,7 +51788,8 @@ def withHistoryTradeContext={String line-&gt;
         }else if(dbValueRows.size()&gt;1)comparisonTokens&lt;&lt;&apos;DB=&lt;duplicate-login-order:&apos;+dbValueRows.size()+&apos; rows&gt;&apos;
         else comparisonTokens&lt;&lt;&apos;DB=&lt;no-login-order-match&gt;&apos;
     }
-    String leading=(([fieldToken]+comparisonTokens+[context]).findAll{it}.join(&apos; | &apos;))
+    String ocDetail = (dealMode &amp;&amp; fieldName == &apos;open_commission&apos;) ? openFeeTrace(contextDbRow) : null
+    String leading=(([fieldToken]+comparisonTokens+[ocDetail,context]).findAll{it}.join(&apos; | &apos;))
     int firstPipe=workingLine.indexOf(&apos;|&apos;)
     if(firstPipe&lt;0)return leading+&apos; | &apos;+workingLine
     String left=workingLine.substring(0,firstPipe).replaceFirst(/\s+$/,&apos;&apos;)
@@ -51759,7 +51846,7 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
             </hashTree>
           </hashTree>
         </hashTree>
-        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查">
+        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查" enabled="true">
           <stringProp name="cacheKey">true</stringProp>
           <stringProp name="filename"></stringProp>
           <stringProp name="parameters"></stringProp>
@@ -51859,8 +51946,8 @@ log.info(report)
         </ResultCollector>
         <hashTree/>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23-2交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23">
-        <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询已经完全关闭的持仓生命周期-granularity-deal.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /contest/positions/history/query，并将 MT4 已关闭交易及 MT5 已关闭 Position 的 Deal 聚合结果逐字段与 API 对比；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应结构、原有生命周期字段及 deal 粒度 open_commission、空值和名义价值语义依据 mt-hub-openapi 7.html（1.0.1-beta1.60.3）。严格区分数据库字段不存在与字段值为空。完整结果集下，数据库正常查询到记录但接口未返回该条记录时列入失败明细；存在cursor时只校验当前页，避免把其他分页记录误判为接口遗漏。排序异常处理可通过competition_history_sort_violation_policy设置skip/fail，默认skip；不影响订单关联和逐字段对比。DB模式按实例分别查询MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，MT5_TS2沿用TS2路由。路径可迁移：统一读取granularity-deal.csv；先自检加载一次，再按同一数据集计算业务循环次数；缺文件/空数据显式失败。支持competition_history_csv_file及competition_history_data_dir变量或-J参数。</stringProp>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23-2交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23" enabled="true">
+        <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询已经完全关闭的持仓生命周期-granularity-deal-2.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /contest/positions/history/query，并将 MT4 已关闭交易及 MT5 已关闭 Position 的 Deal 聚合结果逐字段与 API 对比；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应结构、原有生命周期字段及 deal 粒度 open_commission、空值和名义价值语义依据 mt-hub-openapi 7.html（1.0.1-beta1.60.3）。严格区分数据库字段不存在与字段值为空。完整结果集下，数据库正常查询到记录但接口未返回该条记录时列入失败明细；存在cursor时只校验当前页，避免把其他分页记录误判为接口遗漏。排序异常处理可通过competition_history_sort_violation_policy设置skip/fail，默认skip；不影响订单关联和逐字段对比。DB模式按实例分别查询MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，MT5_TS2沿用TS2路由。路径可迁移：统一读取granularity-deal-2.csv；先自检加载一次，再按同一数据集计算业务循环次数；缺文件/空数据显式失败。支持competition_history_csv_file及competition_history_data_dir变量或-J参数。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -51896,7 +51983,7 @@ log.info(report)
               <stringProp name="Argument.name">competition_history_csv_file</stringProp>
               <stringProp name="Argument.value"></stringProp>
               <stringProp name="Argument.metadata">=</stringProp>
-              <stringProp name="Argument.desc">留空使用granularity-deal.csv；支持绝对路径或相对JMX目录的路径。-Jcompetition_history_csv_file优先。远程执行时路径指向各执行机本地文件。</stringProp>
+              <stringProp name="Argument.desc">留空使用granularity-deal-2.csv；支持绝对路径或相对JMX目录的路径。-Jcompetition_history_csv_file优先。远程执行时路径指向各执行机本地文件。</stringProp>
             </elementProp>
             <elementProp name="competition_history_data_dir" elementType="Argument">
               <stringProp name="Argument.name">competition_history_data_dir</stringProp>
@@ -51912,7 +51999,7 @@ log.info(report)
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="历史生命周期CSV路径自检、加载及执行次数初始化">
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="历史生命周期CSV路径自检、加载及执行次数初始化" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="filename"></stringProp>
             <stringProp name="parameters"></stringProp>
@@ -52028,7 +52115,7 @@ try {
             <stringProp name="scriptLanguage">groovy</stringProp>
           </JSR223Sampler>
           <hashTree/>
-          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="按同一CSV执行DB聚合及CSV逐行用例">
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="按同一CSV执行DB聚合及CSV逐行用例" enabled="true">
             <stringProp name="LoopController.loops">${competition_history_case_total}</stringProp>
             <boolProp name="LoopController.continue_forever">false</boolProp>
           </LoopController>
@@ -52284,7 +52371,7 @@ if (runCase.mode == &apos;DB&apos;) {
         target[loginKey] = String.valueOf(account.instance_id)
     }
     // 时间边界先转换成SQL常量，再直接比较原始时间列，避免在WHERE中包裹TIMESTAMPDIFF而阻断索引范围扫描。
-    def sqlUtcDateTime = { long ms -&gt; &quot;TIMESTAMPADD(MICROSECOND, &quot; + ((ms % 1000L) * 1000L) + &quot;, TIMESTAMPADD(SECOND, &quot; + (ms / 1000L) + &quot;, TIMESTAMP(&apos;1970-01-01 00:00:00&apos;)))&quot; }
+    def sqlUtcDateTime = { long ms -&gt; &quot;TIMESTAMPADD(MICROSECOND, &quot; + ((ms % 1000L) * 1000L) + &quot;, TIMESTAMPADD(SECOND, &quot; + Math.floorDiv(ms, 1000L) + &quot;, TIMESTAMP(&apos;1970-01-01 00:00:00&apos;)))&quot; }
     String fromSqlDateTime = fromTime &gt; 0L ? sqlUtcDateTime(fromTime) : null
     String toSqlDateTime = toTime &gt; 0L ? sqlUtcDateTime(toTime) : null
     String mt4CloseMs = &quot;CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, mt.CLOSE_TIME) / 1000 AS UNSIGNED)&quot;
@@ -52321,6 +52408,7 @@ LEFT JOIN mt4_report.MT4_USERS u ON u.LOGIN = mt.LOGIN
 WHERE ${where.join(&apos; AND &apos;)}
 &quot;&quot;&quot;.trim()
     }
+String ocOpenUntil = &apos;&apos;
     if (mt5Map) {
         String loginSql = mt5Map.keySet().join(&apos;,&apos;)
         String instanceExpr = instanceCase(&apos;d.Login&apos;, mt5Map)
@@ -52333,6 +52421,7 @@ WHERE ${where.join(&apos; AND &apos;)}
         String mt5ToExclusive = toTime &gt; 0L &amp;&amp; toTime &lt; Long.MAX_VALUE ? sqlUtcDateTime(toTime + 1L) : null
         if (mt5ToExclusive) dealWhere &lt;&lt; &apos;d.TimeMsc &lt; &apos; + mt5ToExclusive
         String openToWhere = mt5ToExclusive ? &apos; AND od.TimeMsc &lt; &apos; + mt5ToExclusive : &apos;&apos;
+        if (needOpenFee &amp;&amp; mt5ToExclusive) ocOpenUntil = &apos; AND h.TimeMsc &lt; &apos; + mt5ToExclusive
         String fees = feeProjection([commission:&apos;d.Commission&apos;, swap:&apos;d.Storage&apos;])
         String feeJoin = &apos;&apos;
         if (granularity == &apos;position&apos; &amp;&amp; feeFields) {
@@ -52368,6 +52457,16 @@ LEFT JOIN LATERAL (
 ) lifecycle_fee ON TRUE
 &quot;&quot;&quot;.trim()
         }
+        String originalOpenJoin = needOpenFee ? &apos;&apos; : &quot;&quot;&quot;
+LEFT JOIN (
+  SELECT od.Login, od.PositionID,
+    SUM(od.Price * (CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END)) / NULLIF(SUM(CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END), 0) AS open_price,
+    MIN(CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, od.TimeMsc) / 1000 AS UNSIGNED)) AS open_time_ms
+  FROM mt5_report.mt5_deals od
+  WHERE od.Login IN (${loginSql}) AND od.PositionID &gt; 0 AND od.Action IN (0,1) AND od.Entry = 0 AND (od.VolumeExt &gt; 0 OR od.Volume &gt; 0)${openToWhere}
+  GROUP BY od.Login, od.PositionID
+) op ON op.Login = d.Login AND op.PositionID = d.PositionID
+&quot;&quot;&quot;
         routeSqlParts &lt;&lt; &quot;&quot;&quot;
 SELECT
   ${instanceExpr} AS instance_id,
@@ -52381,23 +52480,16 @@ SELECT
   d.Symbol AS symbol,
   CAST(NULL AS CHAR) AS symbol_id,
   ${closedVolume} AS volume_lots,
-  op.open_price AS open_price,
+  ${needOpenFee ? &apos;&apos; : &apos;op.open_price AS open_price,&apos;}
   d.Price AS close_price,
-  op.open_time_ms AS open_time_ms,
+  ${needOpenFee ? &apos;&apos; : &apos;op.open_time_ms AS open_time_ms,&apos;}
   ${eventMs} AS close_time_ms,
   d.Profit AS profit, ${fees}
   COALESCE(UPPER(TRIM(NULLIF(curr.Currency, &apos;&apos;))), UPPER(TRIM(NULLIF(grp.Currency, &apos;&apos;)))) AS account_currency,
   CASE WHEN d.ContractSize &gt; 0 THEN d.ContractSize END AS contract_size,
   UPPER(TRIM(NULLIF(sym.CurrencyProfit, &apos;&apos;))) AS currency_profit
 FROM mt5_report.mt5_deals d
-LEFT JOIN (
-  SELECT od.Login, od.PositionID,
-    SUM(od.Price * (CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END)) / NULLIF(SUM(CASE WHEN od.VolumeExt &gt; 0 THEN od.VolumeExt / 100000000.0 ELSE od.Volume / 10000.0 END), 0) AS open_price,
-    MIN(CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, od.TimeMsc) / 1000 AS UNSIGNED)) AS open_time_ms
-  FROM mt5_report.mt5_deals od
-  WHERE od.Login IN (${loginSql}) AND od.PositionID &gt; 0 AND od.Action IN (0,1) AND od.Entry = 0 AND (od.VolumeExt &gt; 0 OR od.Volume &gt; 0)${openToWhere}
-  GROUP BY od.Login, od.PositionID
-) op ON op.Login = d.Login AND op.PositionID = d.PositionID
+${originalOpenJoin}
 LEFT JOIN (
   /* ACCOUNT_CURRENCY_LATEST_NON_EMPTY_V2：最新日报的Currency可能为空；按账户选择最近一条非空币种记录。 */
   SELECT d1.Login, MAX(UPPER(TRIM(d1.Currency))) AS Currency
@@ -52431,9 +52523,12 @@ WHERE ${dealWhere.join(&apos; AND &apos;)}
     }
     String schema = routeSchemas[route]
     String routeQuery = &apos;SELECT * FROM (&apos; + routeSqlParts.join(&apos; UNION ALL &apos;) + &apos;) competition_history ORDER BY close_time_ms DESC, instance_id ASC, login ASC, position_id ASC, deal_ticket ASC LIMIT &apos; + dbMaxRows
-// MQ-147：先限制待比对平仓行，再按账号和持仓回取完整成交历史。开仓和之前的部分平仓可早于请求下限。
-// 每个仓位的事件只传一次。顺序由 Groovy 按 TimeMsc、Deal 恢复，不能依赖 JSON_ARRAYAGG 的顺序。
+// MQ-147：先按原顺序和行数上限选出待核对的平仓成交，再回查这些仓位。
+// 同一次成交历史聚合返回开仓均价、时间、手续费证据。开仓统计保持原 Login+PositionID 口径，
+// 费用仅使用同 Symbol 的有效 Deal。时间下限不裁掉历史开仓和早期平仓，分页不参与分摊。
 if (mt5Map &amp;&amp; needOpenFee) {
+    String firstLeg = &apos;h.Entry = 0 AND (h.VolumeExt &gt; 0 OR h.Volume &gt; 0)&apos; + ocOpenUntil
+    String weight = &apos;(CASE WHEN h.VolumeExt &gt; 0 THEN h.VolumeExt / 100000000.0 ELSE h.Volume / 10000.0 END)&apos;
     routeQuery = &quot;&quot;&quot;
 WITH oc_page AS (
     ${routeQuery}
@@ -52442,23 +52537,26 @@ WITH oc_page AS (
     FROM oc_page GROUP BY login, oc_position, symbol
 ), oc_history AS (
     SELECT k.login, k.oc_position, k.symbol, k.carrier,
+           SUM(CASE WHEN ${firstLeg} THEN h.Price * ${weight} END)
+             / NULLIF(SUM(CASE WHEN ${firstLeg} THEN ${weight} END),0) AS open_price,
+           MIN(CASE WHEN ${firstLeg} THEN CAST(TIMESTAMPDIFF(MICROSECOND, &apos;1970-01-01 00:00:00&apos;, h.TimeMsc) / 1000 AS UNSIGNED) END) AS open_time_ms,
            CAST(JSON_ARRAYAGG(JSON_ARRAY(
-               CAST(h.TimeMsc AS CHAR), CAST(h.Deal AS CHAR), h.Entry,
+               CAST(h.TimeMsc AS CHAR), CAST(CASE WHEN h.Symbol = k.symbol THEN h.Deal ELSE 0 END AS CHAR), h.Entry,
                CAST(h.VolumeExt AS CHAR), CAST(h.Volume AS CHAR),
                CAST(h.VolumeClosedExt AS CHAR), CAST(h.VolumeClosed AS CHAR),
                CAST(h.Commission AS CHAR), h.DigitsCurrency
            )) AS CHAR) AS oc_events
     FROM oc_keys k
-    JOIN mt5_report.mt5_deals h
-      ON h.Login = k.login AND h.PositionID = k.oc_position AND h.Symbol = k.symbol
-    WHERE h.Action IN (0,1) AND h.Entry IN (0,1,2,3) AND h.Deal &gt; 0
+    JOIN mt5_report.mt5_deals h ON h.Login = k.login AND h.PositionID = k.oc_position
+    WHERE h.Action IN (0,1) AND h.Entry IN (0,1,2,3)
+      AND (h.Entry = 0 OR (h.Symbol = k.symbol AND h.Deal &gt; 0))
     GROUP BY k.login, k.oc_position, k.symbol, k.carrier
 )
-SELECT c.*, hist.oc_events
+SELECT c.*, hist.open_price, hist.open_time_ms,
+       CASE WHEN hist.carrier = c.deal_ticket THEN hist.oc_events END AS oc_events
 FROM oc_page c
 LEFT JOIN oc_history hist
-  ON hist.login = c.login AND hist.oc_position = c.oc_position
- AND hist.symbol = c.symbol AND hist.carrier = c.deal_ticket
+  ON hist.login = c.login AND hist.oc_position = c.oc_position AND hist.symbol = c.symbol
 ORDER BY c.close_time_ms DESC, c.instance_id ASC, c.login ASC, c.position_id ASC, c.deal_ticket ASC
 &quot;&quot;&quot;.trim()
 }
@@ -52466,6 +52564,7 @@ ORDER BY c.close_time_ms DESC, c.instance_id ASC, c.login ASC, c.position_id ASC
     if (route in [&apos;MT4_2&apos;,&apos;MT4_3&apos;]) {
         routeSql[route] = routeSql[route].replace(schema + &apos;.MT4_TRADES&apos;, schema + &apos;.mt4_trades&apos;).replace(schema + &apos;.MT4_USERS&apos;, schema + &apos;.mt4_users&apos;)
     }
+    vars.put(&apos;oc_source_&apos; + route, schema + (mt5Map ? &apos;.mt5_deals&apos; : (route == &apos;MT4_1&apos; ? &apos;.MT4_TRADES&apos; : &apos;.mt4_trades&apos;)))
     }
 }
 String detailSql = routeSql.collect { String route, String query -&gt; route + &apos; =&gt; &apos; + query }.join(&apos; | &apos;)
@@ -52634,46 +52733,74 @@ SampleResult.setResponseData(report + &apos;\n\n【请求Body】\n&apos; + reque
                 <stringProp name="script">List&lt;String&gt; routes = [&apos;MT4_1&apos;,&apos;MT4_2&apos;,&apos;MT4_3&apos;,&apos;MT5_1&apos;,&apos;MT5_1_TS1&apos;,&apos;MT5_1_TS2&apos;]
 List&lt;Map&gt; merged = []
 List&lt;String&gt; counts = []
-// 仅使用本实例 JDBC 证据。返回值缺键代表没有计算依据，键存在且值为 null 代表文档约定的缺开仓情形。
-// MQ-147：用 1e-8 手为整数单位；半值远离零。最后一笔取余，反手新仓不重复计费。
-def allocateOpeningFees = { List events -&gt;
-    Map shares = [:]
-    List closedTickets = []
+// MQ-147。成交仅在各自实例内按 Deal 定位，时间相同则按数字票号排序。
+// 保存用于计算的原始量和金额，展示时才格式化，避免为每笔历史成交创建长报告。
+def allocateOpeningFees = { List events, Map targets -&gt;
+    List&lt;Map&gt; legRows = []
     BigDecimal volume = 0G, closed = 0G, pool = 0G, paid = 0G
-    boolean incomplete = false
-    def byId = { Object x -&gt; new BigInteger(x.toString()) }
-    events.sort { a,b -&gt; (a[0] &lt;=&gt; b[0]) ?: (byId(a[1]) &lt;=&gt; byId(b[1])) }
+    Map basis = null, gap = null
+    int openCount = 0
+    for (def e : events) {
+        if (!(e instanceof List) || e.size() != 9 || e.contains(null))
+            throw new IllegalArgumentException(&apos;MT5 开仓手续费来源列缺失&apos;)
+        e[1] = new BigInteger(e[1].toString())
+    }
+    events.sort { a,b -&gt; (a[0] &lt;=&gt; b[0]) ?: (a[1] &lt;=&gt; b[1]) }
     for (List e : events) {
-        if (e.size() != 9 || e.contains(null)) throw new IllegalArgumentException(&apos;MT5 开仓手续费来源列缺失&apos;)
+        if (e[1].signum() &lt;= 0) continue  // 非本品种的开仓只用于原有开仓价统计
         String deal = e[1].toString()
         int entry = e[2] as int
         BigDecimal qty = new BigDecimal(e[3].toString())
-        if (qty.signum() == 0) qty = new BigDecimal(e[4].toString()).movePointRight(4)
+        boolean ext = qty.signum() &gt; 0
+        if (!ext) qty = new BigDecimal(e[4].toString()).movePointRight(4)
         if (entry == 0) {
             if (qty.signum() &lt;= 0) continue
-            volume = volume - closed + qty
-            pool = pool - paid + new BigDecimal(e[7].toString())
+            BigDecimal carry = pool - paid
+            BigDecimal charge = new BigDecimal(e[7].toString())
+            BigDecimal stillOpen = volume - closed
+            volume = stillOpen + qty
+            pool = carry + charge
+            basis = [ticket:deal, count:++openCount, charge:charge, carry:carry, prior:stillOpen,
+                     qty:qty, ext:ext, pool:pool, volume:volume]
             paid = 0G
             closed = 0G
             continue
         }
         BigDecimal units = new BigDecimal(e[5].toString())
-        if (units.signum() == 0) units = new BigDecimal(e[6].toString()).movePointRight(4)
-        if (units.signum() == 0) units = entry == 2 &amp;&amp; volume &gt; closed ? (volume-closed).min(qty) : qty
+        String source = &apos;VolumeClosedExt&apos;
+        if (units.signum() == 0) {
+            units = new BigDecimal(e[6].toString()).movePointRight(4)
+            source = &apos;VolumeClosed&apos;
+        }
+        if (units.signum() == 0) {
+            units = entry == 2 &amp;&amp; volume &gt; closed ? (volume-closed).min(qty) : qty
+            source = ext ? &apos;VolumeExt&apos; : &apos;Volume&apos;
+            if (units != qty) source += &apos;与余仓取小&apos;
+        }
         if (units.signum() &lt;= 0) continue
-        closedTickets.add(deal)
         closed += units
-        if (incomplete || volume.signum() &lt;= 0 || closed &gt; volume) {
-            // 后续超平也说明本仓位此前缺少开仓成交，不能用已知的部分金额冒充完整基准。
-            if (!incomplete) closedTickets.each { String ticket -&gt; shares[ticket] = null }
-            shares[deal] = null
-            incomplete = true
+        Map target = targets[deal]
+        if (target != null) legRows.add(target)
+        if (gap != null || volume.signum() &lt;= 0 || closed &gt; volume) {
+            if (gap == null) {
+                gap = [gap:volume.signum() &lt;= 0 ? &apos;缺少开仓成交&apos; : &apos;累计平仓手数超过已知开仓手数&apos;,
+                       deal:deal,known:volume,closed:closed]
+                legRows.each { Map r -&gt; r.open_commission = null; r.__oc = gap }
+            } else if (target != null) {
+                target.open_commission = null
+                target.__oc = gap
+            }
         } else {
             int digits = e[8] as int
             if (digits &lt; 0 || digits &gt; 30) throw new IllegalArgumentException(&apos;DigitsCurrency 超出范围: &apos;+digits)
-            BigDecimal cumulative = (entry == 2 || closed == volume) ? pool :
+            boolean finalClose = entry == 2 || closed == volume
+            BigDecimal cumulative = finalClose ? pool :
                 pool.multiply(closed).divide(volume, digits, java.math.RoundingMode.HALF_UP)
-            shares[deal] = cumulative - paid
+            if (target != null) {
+                target.open_commission = cumulative - paid
+                target.__oc = [basis:basis, entry:entry, units:units, source:source, digits:digits,
+                               closed:closed, paid:paid, cumulative:cumulative, finalClose:finalClose]
+            }
             paid = cumulative
         }
         if (entry == 2) {
@@ -52681,31 +52808,35 @@ def allocateOpeningFees = { List events -&gt;
             closed = 0G
             pool = 0G
             paid = 0G
-            closedTickets.clear()
-            incomplete = false
+            basis = [ticket:deal, reversal:true, pool:pool, volume:volume]
+            openCount = 0
+            legRows.clear()
+            gap = null
         }
     }
-    shares
 }
 def applyOpeningFees = { List rows -&gt;
-    Map byTicket = [:]
+    // 一组成交明细仅从 carrier 行读取一次。未匹配、来源损坏不能补为 null。
+    Map positions = [:].withDefault { [:] }
+    for (Map row : rows) {
+        positions[row.position_id][row.deal_ticket.toString()] = row
+        row.remove(&apos;oc_position&apos;)
+    }
     def parser = new groovy.json.JsonSlurper()
     for (Map row : rows) {
         def raw = row.remove(&apos;oc_events&apos;)
-        row.remove(&apos;oc_position&apos;)
         if (raw == null) continue
+        Map targets = positions[row.position_id]
         try {
             String json = raw instanceof byte[] ? new String((byte[])raw, &apos;UTF-8&apos;) : raw.toString()
-            Map amounts = allocateOpeningFees(parser.parseText(json) as List)
-            byTicket.putAll(amounts)
+            allocateOpeningFees(parser.parseText(json) as List, targets)
         } catch (Exception ex) {
-            // 证据损坏时不补 null。未形成字段的行由费用断言判为数据库无此字段。
+            targets.values().each { Map r -&gt;
+                r.remove(&apos;open_commission&apos;)
+                r.__oc = [error:&apos;成交明细解析或计算失败：&apos;+ex.class.simpleName]
+            }
             log.warn(&apos;open_commission 无法计算: &apos;+row.instance_id+&apos; / &apos;+row.position_id+&apos; / &apos;+ex.message)
         }
-    }
-    for (Map row : rows) {
-        String ticket = row.deal_ticket.toString()
-        if (byTicket.containsKey(ticket)) row.open_commission = byTicket[ticket]
     }
 }
 routes.each { String route -&gt;
@@ -53945,6 +54076,47 @@ dbRows.eachWithIndex{Map r,int j-&gt;if(!used.contains(j)){unmatchedDbCount++;Ma
 
 // HISTORY_TRADE_CONTEXT_V1: 为每条可定位的字段明细统一补充账户、订单、持仓及生命周期上下文，不改变原有比对结果。
 def reportValue={Object v,boolean integerId-&gt;String text=integerId?idText(v):(blank(v)?&apos;&apos;:String.valueOf(v).trim());text?:&apos;&lt;empty&gt;&apos;}
+// 在 field/API/DB 后直接放分摊过程，保证在查看结果树中能按字段查到计算依据。
+def openFeeTrace = { Map row -&gt;
+    if (fieldSkipped(&apos;open_commission&apos;)) return &apos;已配置跳过，未计算开仓手续费&apos;
+    if (!dbMode) return &apos;取值来源=CSV.open_commission（第&apos; + vars.get(&apos;competition_history_csv_line_no&apos;) + &apos;行）&apos;
+    if (!row) return &apos;无唯一匹配的数据库记录，未计算&apos;
+    String instance = String.valueOf(row.instance_id).toUpperCase(Locale.ROOT)
+    String table = vars.get(&apos;oc_source_&apos; + instance)
+    if (!table &amp;&amp; instance == &apos;MT5_TS2&apos;) table = vars.get(&apos;oc_source_MT5_1_TS2&apos;)
+    if (!table) table = instance + (instance.startsWith(&apos;MT4&apos;) ? &apos;.MT4_TRADES&apos; : &apos;.mt5_deals&apos;)
+    if (instance.startsWith(&apos;MT4&apos;)) {
+        return &apos;计算=MT4规则固定0，手续费已计入 &apos; + table + &apos;.COMMISSION，不再分摊&apos;
+    }
+    String source = &apos;来源=&apos; + table + &apos;.Commission&apos;
+    Map tr = row.__oc as Map
+    if (!tr) return source + &apos; | 未取得对应成交的分摊明细&apos;
+    if (tr.error) return source + &apos; | &apos; + tr.error
+    if (tr.gap) return &apos;计算=null（&apos; + tr.gap + &apos;，证据Deal=&apos; + tr.deal +
+        &apos;，已知开仓=&apos; + numText(tr.known.movePointLeft(8)) + &apos;手，累计平仓=&apos; +
+        numText(tr.closed.movePointLeft(8)) + &apos;手） | &apos; + source
+    Map o = tr.basis
+    String c = numText(o.pool), v = numText(o.volume.movePointLeft(8))
+    String cur = numText(tr.closed.movePointLeft(8)), before = numText((tr.closed-tr.units).movePointLeft(8))
+    String paid = numText(tr.paid), amount = numText(row.open_commission)
+    String process
+    if (tr.finalClose) {
+        process = (tr.entry == 2 ? &apos;反手取余&apos; : &apos;清仓取余&apos;) + &apos;：&apos; + c + &apos; - (&apos; + paid + &apos;) = &apos; + amount
+    } else {
+        process = &apos;ROUND(&apos; + c + &apos;×&apos; + cur + &apos;/&apos; + v + &apos;,&apos; + tr.digits + &apos;) - ROUND(&apos; +
+            c + &apos;×&apos; + before + &apos;/&apos; + v + &apos;,&apos; + tr.digits + &apos;) = &apos; + numText(tr.cumulative) +
+            &apos; - (&apos; + paid + &apos;) = &apos; + amount
+    }
+    String origin = o.reversal ? &apos;反手Deal=&apos; + o.ticket + &apos;，新仓开仓费从0起算&apos; :
+        (o.count &gt; 1 ? &apos;最近加仓Deal=&apos; : &apos;开仓Deal=&apos;) + o.ticket + &apos;，Commission=&apos; + numText(o.charge) +
+        &apos;，&apos; + (o.ext ? &apos;VolumeExt&apos; : &apos;Volume&apos;) + &apos;折合&apos; + numText(o.qty.movePointLeft(8)) + &apos;手&apos; +
+        (o.count &gt; 1 || o.prior.signum() &gt; 0 ? &apos;，加仓前余费=&apos; + numText(o.carry) +
+            &apos;，余仓=&apos; + numText(o.prior.movePointLeft(8)) + &apos;手&apos; : &apos;&apos;)
+    &apos;计算=&apos; + process + &apos; | &apos; + source + &apos; | &apos; + origin + &apos; | 待分摊C=&apos; + c +
+        &apos;，基准V=&apos; + v + &apos;手，本笔&apos; + tr.source + &apos;折合&apos; + numText(tr.units.movePointLeft(8)) +
+        &apos;手，累计平仓=&apos; + before + &apos;→&apos; + cur + &apos;手，DigitsCurrency=&apos; + tr.digits +
+        &apos;，平仓Deal=&apos; + row.deal_ticket + &apos;，Entry=&apos; + tr.entry
+}
 def withHistoryTradeContext={String line-&gt;
     if(!line)return line
     if(line.contains(&apos;NOTIONAL_CALC_PRINT_V3&apos;)||line.contains(&apos;NOTIONAL_CALC_PRINT_V4&apos;))return line.replace(&apos;NOTIONAL_CALC_PRINT_V3 | &apos;,&apos;&apos;).replace(&apos;NOTIONAL_CALC_PRINT_V4 | &apos;,&apos;&apos;)
@@ -53985,7 +54157,8 @@ def withHistoryTradeContext={String line-&gt;
         }else if(dbValueRows.size()&gt;1)comparisonTokens&lt;&lt;&apos;DB=&lt;duplicate-login-order:&apos;+dbValueRows.size()+&apos; rows&gt;&apos;
         else comparisonTokens&lt;&lt;&apos;DB=&lt;no-login-order-match&gt;&apos;
     }
-    String leading=(([fieldToken]+comparisonTokens+[context]).findAll{it}.join(&apos; | &apos;))
+    String ocDetail = (dealMode &amp;&amp; fieldName == &apos;open_commission&apos;) ? openFeeTrace(contextDbRow) : null
+    String leading=(([fieldToken]+comparisonTokens+[ocDetail,context]).findAll{it}.join(&apos; | &apos;))
     int firstPipe=workingLine.indexOf(&apos;|&apos;)
     if(firstPipe&lt;0)return leading+&apos; | &apos;+workingLine
     String left=workingLine.substring(0,firstPipe).replaceFirst(/\s+$/,&apos;&apos;)
@@ -53997,7 +54170,7 @@ List&lt;String&gt; displayOkLines=okLines.collect{withHistoryTradeContext(it)}
 List&lt;String&gt; displaySkipLines=skipLines.collect{withHistoryTradeContext(it)}
 String status=failLines.isEmpty()?&apos;PASS&apos;:&apos;FAIL&apos;;List&lt;String&gt; report=[]
 report&lt;&lt;&apos;Assertion message: 交易大赛-批量查询完全关闭持仓生命周期 V1响应每字段/DB或CSV校验 | status=&apos;+status+&apos; | mode=&apos;+mode+&apos; | case=&apos;+vars.get(&apos;competition_history_case_index_display&apos;)+&apos;/&apos;+vars.get(&apos;competition_history_case_total&apos;)+&apos; | CSV行=&apos;+vars.get(&apos;competition_history_csv_line_no&apos;)+&apos; | shujuku=&apos;+vars.get(&apos;competition_history_shujuku&apos;)
-report &lt;&lt; &apos;接口: POST /contest/positions/history/query | 线程组: 23-back0003 | 文档: mt-hub-openapi-1.66.65.html&apos;
+report &lt;&lt; &apos;接口: POST /contest/positions/history/query | 线程组: 23-2 | 文档: mt-hub-openapi-1.66.65.html&apos;
 report &lt;&lt; (dealMode ? &apos;deal粒度 open_commission：MT4=0；MT5按本仓位成交顺序分摊，按DigitsCurrency累计舍入后作差，清仓取余。缺开仓或超平为null，未取得来源列判缺字段。&apos; : &apos;position粒度：commission 已含生命周期费用，不校验 open_commission。&apos;)
 report &lt;&lt; (&apos;百分比配置变量=&apos; + percentKey + &apos; | 默认误差=&apos; + numText(defaultPercent) + &apos;% | &apos; +
     feeFields.collect { String field -&gt;
@@ -54240,7 +54413,7 @@ D:\softer\git仓库\mercury2.0-202603111956\3333\中间件接口1.66.48版本001
 D:\softer\git仓库\mercury2.0-202603111956\3333\中间件接口1.66.48版本005.jtl</stringProp>
       </ResultCollector>
       <hashTree/>
-      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树">
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树" enabled="true">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>
@@ -54370,7 +54543,7 @@ D:\softer\git仓库\mercury2.0-202603111956\CRM2.0\CRM2.0\scripts\sse-1users-202
           <stringProp name="connectionProperties"></stringProp>
         </JDBCDataSource>
         <hashTree/>
-        <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="交易大赛V1历史生命周期-可迁移CSV路径配置">
+        <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="交易大赛V1历史生命周期-可迁移CSV路径配置" enabled="true">
           <collectionProp name="Arguments.arguments">
             <elementProp name="competition_history_csv_file" elementType="Argument">
               <stringProp name="Argument.name">competition_history_csv_file</stringProp>
@@ -54387,12 +54560,12 @@ D:\softer\git仓库\mercury2.0-202603111956\CRM2.0\CRM2.0\scripts\sse-1users-202
           </collectionProp>
         </Arguments>
         <hashTree/>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
         <hashTree>
-          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="历史生命周期CSV路径自检、加载及执行次数初始化">
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="历史生命周期CSV路径自检、加载及执行次数初始化" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="filename"></stringProp>
             <stringProp name="parameters"></stringProp>
@@ -54508,7 +54681,7 @@ try {
             <stringProp name="scriptLanguage">groovy</stringProp>
           </JSR223Sampler>
           <hashTree/>
-          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="按同一CSV执行DB聚合及CSV逐行用例">
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="按同一CSV执行DB聚合及CSV逐行用例" enabled="true">
             <stringProp name="LoopController.loops">${competition_history_case_total}</stringProp>
             <boolProp name="LoopController.continue_forever">false</boolProp>
           </LoopController>
@@ -56402,7 +56575,7 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
             </hashTree>
           </hashTree>
         </hashTree>
-        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查">
+        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查" enabled="true">
           <stringProp name="cacheKey">true</stringProp>
           <stringProp name="filename"></stringProp>
           <stringProp name="parameters"></stringProp>
