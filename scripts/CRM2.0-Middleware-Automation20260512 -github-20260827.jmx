@@ -29146,7 +29146,7 @@ AssertionResult.setFailureMessage(finalReport)</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-稳定版本✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-稳定版本✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -29322,7 +29322,7 @@ props.put(&quot;CRM2.0middlewareip_file_version&quot;, vars.get(&quot;CRM2.0midd
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-最新✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="获取中间件版本-最新✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -29375,7 +29375,7 @@ props.put(&quot;CRM2.0middlewareip_file_version&quot;, vars.get(&quot;CRM2.0midd
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1获取挂单订单-数据库校验✅✅--22" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1获取挂单订单-数据库校验✅✅--22" enabled="false">
         <stringProp name="TestPlan.comments">新增挂单订单数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。
 
 -备注重要：20260618
@@ -30214,7 +30214,7 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="2-1获取货币信息-数据库校验✅✅-优化后面" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="2-1获取货币信息-数据库校验✅✅-优化后面" enabled="false">
         <stringProp name="TestPlan.comments">MT5_1 查询 mt5_symbols 数据库对比接口响应；MT4_1 或其他用 CSV 字段对比接口响应</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -30562,7 +30562,7 @@ if (!failures.isEmpty()) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3获取持仓订单-数据库校验✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3获取持仓订单-数据库校验✅✅" enabled="false">
         <stringProp name="TestPlan.comments">新增持仓订单数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。SQL保留 SELECT mt.* 查询所有字段，并额外提供接口字段别名用于对比。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -31180,7 +31180,7 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="4汇总的已平仓仓位(进出交易)✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="4汇总的已平仓仓位(进出交易)✅✅" enabled="false">
         <stringProp name="TestPlan.comments">新增汇总的已平仓仓位数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。
 --备注20260618
 open_price/close_price 支持按DB或CSV为基准计算误差百分比，误差&lt;=2%通过；字段跳过配置仍优先。</stringProp>
@@ -31894,7 +31894,7 @@ if (failCount &gt; 0) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！5跨所有实例的账户级财务指标(权益:利润、利润率)✅✅---22" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！5跨所有实例的账户级财务指标(权益:利润、利润率)✅✅---22" enabled="false">
         <stringProp name="TestPlan.comments">！！！！！5跨所有实例的账户级财务指标(权益:利润、利润率)--222 ✅-验证通过 -20260612-验证成功-最新-001
 新增跨所有实例账户级财务指标数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。
 数据库按完整实例ID精确路由：MT4_1→mysqlMT4；MT5_1→mysqlMT5；MT4_2→mt4demo_report_MT4_2；MT4_3→mt4demo_report_MT4_3；MT5_1_TS1→mt51ts1_report；MT5_1_TS2→mt51ts2_report。</stringProp>
@@ -33012,7 +33012,7 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="待确定-6待处理/历史订单✅✅-验证半成品 " enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="待确定-6待处理/历史订单✅✅-验证半成品 " enabled="false">
         <stringProp name="TestPlan.comments">新增待处理/历史订单数据库校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比。
 *****
 一下是bug  20260618
@@ -33888,7 +33888,7 @@ if (failCount &gt; 0) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="7-1修改账户权限-change_user_rights✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="7-1修改账户权限-change_user_rights✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">10</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -34098,7 +34098,7 @@ if (pass) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="7-2修改账户权限-modify_user_info接口✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="7-2修改账户权限-modify_user_info接口✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">10</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -34350,7 +34350,7 @@ if (pass) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="8符号规格和实时报价✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="8符号规格和实时报价✅✅" enabled="false">
         <stringProp name="TestPlan.comments">符号规格和实时报价字段校验：shujuku=1时DB/API对比，shujuku=0时CSV/API对比；支持按MT4、MT5、CSV分别手工配置跳过字段和逐字段百分比误差。严格区分字段存在但值为空与DB根本无此字段；API/DB均为空、API=0且DB字段存在但值为空时通过。point依据beta1.66.3契约按POW(10,-digits)生成并参与比较；MT5的volume_max、volume_min、volume_step使用DB原值除以10000后对比，MT4不缩放。接口保持 /crm20/get_symbol_ex?instanceid=${instanceid_val}&amp;name=${symbol_val}。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -35040,7 +35040,7 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="9多维度聚合摘要(按实例、货币、组、风险、绩效)✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="9多维度聚合摘要(按实例、货币、组、风险、绩效)✅✅" enabled="false">
         <stringProp name="TestPlan.comments">-只是校验字段</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -35232,7 +35232,7 @@ mt5</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="10返回某实例 SHM 用户索引中的每一个login ID✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="10返回某实例 SHM 用户索引中的每一个login ID✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -35276,7 +35276,7 @@ mt5</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="11-2自定义统计聚合(SUM、AVG、MINMAX等)，支持可选分组-数据库校验001✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="11-2自定义统计聚合(SUM、AVG、MINMAX等)，支持可选分组-数据库校验001✅✅" enabled="false">
         <stringProp name="TestPlan.comments">按CSV数据行数循环；shujuku=1时读取整份CSV聚合所有MT4/MT5登录号后DB/API对比，shujuku=0时按当前CSV行做CSV/API对比。CSV变量名从表头读取，支持手动增删校验字段。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -35805,7 +35805,7 @@ mt5</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="12获取持仓订单get_position_info -20260612-验证成功✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="12获取持仓订单get_position_info -20260612-验证成功✅✅" enabled="false">
         <stringProp name="TestPlan.comments">get_position_info：按CSV数据行数循环；shujuku=1时DB/API按订单号匹配后逐字段对比，shujuku=0时CSV/API按订单号匹配后逐字段对比。只改本线程组。
 
 *** 备注：
@@ -35823,7 +35823,7 @@ RateMargin ：不是bug, 于订单无关系 MT5 账号
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="12获取持仓订单get_position_info事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="12获取持仓订单get_position_info事务" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -35870,7 +35870,7 @@ RateMargin ：不是bug, 于订单无关系 MT5 账号
             <stringProp name="TestPlan.comments">PriceCurrent</stringProp>
           </Arguments>
           <hashTree/>
-          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="get_position_info CSV/API字段对比配置">
+          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="get_position_info CSV/API字段对比配置" enabled="true">
             <collectionProp name="Arguments.arguments">
               <elementProp name="position_info_csv_disabled_compare_fields" elementType="Argument">
                 <stringProp name="Argument.name">position_info_csv_disabled_compare_fields</stringProp>
@@ -35881,7 +35881,7 @@ RateMargin ：不是bug, 于订单无关系 MT5 账号
             </collectionProp>
           </Arguments>
           <hashTree/>
-          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="初始化get_position_info数据库校验变量">
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="初始化get_position_info数据库校验变量" enabled="true">
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="filename"></stringProp>
             <stringProp name="parameters"></stringProp>
@@ -35919,7 +35919,7 @@ log.info(&apos;get_position_info init | shujuku=&apos; + shujuku + &apos; | plat
             <stringProp name="scriptLanguage">groovy</stringProp>
           </JSR223Sampler>
           <hashTree/>
-          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="如果shujuku=1且MT4-查询get_position_info数据库">
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="如果shujuku=1且MT4-查询get_position_info数据库" enabled="true">
             <boolProp name="IfController.evaluateAll">false</boolProp>
             <boolProp name="IfController.useExpression">true</boolProp>
             <stringProp name="IfController.condition">${__groovy(vars.get(&apos;position_info_shujuku&apos;) == &apos;1&apos; &amp;&amp; vars.get(&apos;position_info_db_platform&apos;) == &apos;MT4&apos;)}</stringProp>
@@ -36032,7 +36032,7 @@ ORDER BY mt.`TimeUpdateMsc` DESC, mt.`Position` DESC</stringProp>
             </JDBCSampler>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取持仓订单get_position_info-${position_info_login}-${position_info_instanceid}">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="获取持仓订单get_position_info-${position_info_login}-${position_info_instanceid}" enabled="true">
             <intProp name="HTTPSampler.connect_timeout">30000</intProp>
             <intProp name="HTTPSampler.response_timeout">600000</intProp>
             <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -36497,7 +36497,7 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="13激活归档用户✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="13激活归档用户✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">false</boolProp>
@@ -36552,7 +36552,7 @@ if (bad) {
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="14中间件相关接口-测试环境-japser-20260615-验证成功✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="14中间件相关接口-测试环境-japser-20260615-验证成功✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -39818,7 +39818,7 @@ vars.put(&quot;loop_count_恢复权限&quot;, String.valueOf(count + 1));
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！14-1获取历史订单事务-back002" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！14-1获取历史订单事务-back002" enabled="false">
         <stringProp name="TestPlan.comments">历史订单。单线程读到 CSV 文件结束，每条数据执行一次，首行自动取列名。shujuku=1 按实例查库，0 按 orderId 查接口并对比 CSV。API 顺序首个共同订单逐字段校验。MT4 使用 order，MT5 使用 Position。未提供 DB 列默认失败，请按需配置跳过。CSV 留空不校验，&lt;empty&gt; 校验空字符串，&lt;null&gt; 校验 null。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -40760,7 +40760,7 @@ if (failed) AssertionResult.setFailureMessage(report)
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="15-2创建账户重置密码-充值-查询账号-获取持仓订单-历史订单✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="15-2创建账户重置密码-充值-查询账号-获取持仓订单-历史订单✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -41579,7 +41579,7 @@ modify_user_info接口</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="16获取归档账户✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="16获取归档账户✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -41635,7 +41635,7 @@ FROM mt5_users WHERE  login = 4109;</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！17-1优化脚本获取用户信息-数据校验✅✅-22" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！！！17-1优化脚本获取用户信息-数据校验✅✅-22" enabled="false">
         <stringProp name="TestPlan.comments">get_user_info：按 获取用户信息-数据校验.csv 数据行数循环；shujuku=1时按完整实例ID精确路由数据库（MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，兼容MT5_TS2）并逐字段DB/API对比；shujuku=0时按当前CSV行做CSV/API对比。BrokerRecomputeUnavailableReason纳入比较；MT5的ZIPCode必须返回并与DB/CSV对比；MT4若返回zipcode也与数据库ZIPCODE列对比，邮编单边为空判失败。API与DB字段均为空判定通过（备注：API 和 DB 返回都是为空，通过），DB结果无字段判定失败（备注：数据库无此字段）；所有字段含邮编均支持跳过配置。三个Groovy业务脚本已内嵌到JMX，不再依赖jmeter_scripts目录；CSV可与JMX同目录或通过-Juser_info_csv_path指定。只修改本线程组。
 
 （profit  是动态数值，在CSV 设置跳过了）
@@ -43657,7 +43657,7 @@ SampleResult.setResponseData(finalReport, &apos;UTF-8&apos;)
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="17-3获取用户信息-美分账号的currency-USC验证✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="17-3获取用户信息-美分账号的currency-USC验证✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -43718,7 +43718,7 @@ SampleResult.setResponseData(finalReport, &apos;UTF-8&apos;)
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="18获取群组信息-✅✅">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="18获取群组信息-✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">5</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -43909,7 +43909,7 @@ log.info(successMessage)
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="19查询多个账户的挂单订单-数据库校验✅✅-增加字段了调试002" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="19查询多个账户的挂单订单-数据库校验✅✅-增加字段了调试002" enabled="false">
         <stringProp name="TestPlan.comments">list_pending_orders：按CSV行数循环；shujuku=1时聚合CSV中全部 shujuku=1 的 accounts 一次请求并DB/API对比；shujuku=0时按当前CSV行做CSV/API对比。只修改本线程组。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -45084,7 +45084,7 @@ SampleResult.setResponseData(finalReport, &apos;UTF-8&apos;)</stringProp>
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="19-2查询多个账户的挂单订单-多个实例验证✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="19-2查询多个账户的挂单订单-多个实例验证✅✅" enabled="false">
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -45747,7 +45747,7 @@ publishReport(&apos;查询多个账户挂单订单字段对比结果&apos;, fina
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="20查询多个账户的当前持仓订单-数据库校验-back001-计算profit-增加字段✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="20查询多个账户的当前持仓订单-数据库校验-back001-计算profit-增加字段✅✅" enabled="false">
         <stringProp name="TestPlan.comments">list_open_positions：按CSV行数循环；shujuku=1时聚合CSV中全部 shujuku=1 的 accounts 一次请求并DB/API对比；shujuku=0时按当前CSV行做CSV/API对比。只修改本线程组。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">5</intProp>
@@ -45780,7 +45780,7 @@ publishReport(&apos;查询多个账户挂单订单字段对比结果&apos;, fina
           <stringProp name="connectionProperties"></stringProp>
         </JDBCDataSource>
         <hashTree/>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="20查询多个账户的当前持仓订单事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="20查询多个账户的当前持仓订单事务" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -46353,7 +46353,7 @@ SampleResult.setResponseData(initReport + &apos;\n\n【请求Body】\n&apos; + r
             </JDBCSampler>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="查询多个账户当前持仓订单-${open_positions_mode}-${open_positions_case_index_display}">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="查询多个账户当前持仓订单-${open_positions_mode}-${open_positions_case_index_display}" enabled="true">
             <intProp name="HTTPSampler.connect_timeout">30000</intProp>
             <intProp name="HTTPSampler.response_timeout">60000</intProp>
             <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -47398,7 +47398,7 @@ SampleResult.setResponseData(finalReport, &apos;UTF-8&apos;)</stringProp>
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="22交易大赛-批量查询账户的余额、净值、信用额、保证金和账户币种等资金信息✅✅" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="22交易大赛-批量查询账户的余额、净值、信用额、保证金和账户币种等资金信息✅✅" enabled="false">
         <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询账户的余额、净值、信用额、保证金和账户币种等资金信息.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /v1/accounts/query 并逐字段进行 DB/API 校验；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应字段、类型、币种与 money_scale 语义依据 mt-hub-openapi-20260910.html（1.66.11）。严格区分数据库字段不存在与字段值为空。LoopController使用字符码44解析CSV首列，避免JMeter把Groovy代码中的逗号误判为__groovy函数参数分隔符。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -47429,7 +47429,7 @@ SampleResult.setResponseData(finalReport, &apos;UTF-8&apos;)</stringProp>
           <stringProp name="connectionProperties"></stringProp>
         </JDBCDataSource>
         <hashTree/>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="22交易大赛-批量查询账户资金信息事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="22交易大赛-批量查询账户资金信息事务" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -47747,7 +47747,7 @@ SampleResult.setResponseData(report + &apos;\n\n【请求Body】\n&apos; + reque
             </JDBCSampler>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询账户资金-${competition_accounts_mode}-${competition_accounts_case_index_display}">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询账户资金-${competition_accounts_mode}-${competition_accounts_case_index_display}" enabled="true">
             <intProp name="HTTPSampler.connect_timeout">30000</intProp>
             <intProp name="HTTPSampler.response_timeout">60000</intProp>
             <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -48156,7 +48156,7 @@ publish(finalReport, failLines.isEmpty())</stringProp>
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="23交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-原来正确的，参数是之前默认的">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="23交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-原来正确的，参数是之前默认的" enabled="false">
         <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询已经完全关闭的持仓生命周期.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /v1/positions/history/query，并将 MT4 已关闭交易及 MT5 已关闭 Position 的 Deal 聚合结果逐字段与 API 对比；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应结构、21 个历史生命周期字段、空值和名义价值语义依据 mt-hub-openapi 7.html（1.0.1-beta1.60.3）。严格区分数据库字段不存在与字段值为空。完整结果集下，数据库正常查询到记录但接口未返回该条记录时列入失败明细；存在cursor时只校验当前页，避免把其他分页记录误判为接口遗漏。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -48187,7 +48187,7 @@ publish(finalReport, failLines.isEmpty())</stringProp>
           <stringProp name="connectionProperties"></stringProp>
         </JDBCDataSource>
         <hashTree/>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -49097,7 +49097,7 @@ if (bad) {
             </JSR223Assertion>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询完全关闭持仓生命周期-${competition_history_mode}-${competition_history_case_index_display}">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询完全关闭持仓生命周期-${competition_history_mode}-${competition_history_case_index_display}" enabled="true">
             <intProp name="HTTPSampler.connect_timeout">30000</intProp>
             <intProp name="HTTPSampler.response_timeout">60000</intProp>
             <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -49577,8 +49577,8 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
           </hashTree>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23-back0003">
-        <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询已经完全关闭的持仓生命周期-granularity-deal.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /v1/positions/history/query，并将 MT4 已关闭交易及 MT5 已关闭 Position 的 Deal 聚合结果逐字段与 API 对比；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应结构、21 个历史生命周期字段、空值和名义价值语义依据 mt-hub-openapi 7.html（1.0.1-beta1.60.3）。严格区分数据库字段不存在与字段值为空。完整结果集下，数据库正常查询到记录但接口未返回该条记录时列入失败明细；存在cursor时只校验当前页，避免把其他分页记录误判为接口遗漏。排序异常处理可通过competition_history_sort_violation_policy设置skip/fail，默认skip；不影响订单关联和逐字段对比。DB模式按实例分别查询MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，MT5_TS2沿用TS2路由。路径可迁移：统一读取granularity-deal.csv；先自检加载一次，再按同一数据集计算业务循环次数；缺文件/空数据显式失败。支持competition_history_csv_file及competition_history_data_dir变量或-J参数。</stringProp>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23-back0003" enabled="true">
+        <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询已经完全关闭的持仓生命周期-granularity-deal.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /contest/positions/history/query，并将 MT4 已关闭交易及 MT5 已关闭 Position 的 Deal 聚合结果逐字段与 API 对比；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应结构、原有生命周期字段及 deal 粒度 open_commission、空值和名义价值语义依据 mt-hub-openapi 7.html（1.0.1-beta1.60.3）。严格区分数据库字段不存在与字段值为空。完整结果集下，数据库正常查询到记录但接口未返回该条记录时列入失败明细；存在cursor时只校验当前页，避免把其他分页记录误判为接口遗漏。排序异常处理可通过competition_history_sort_violation_policy设置skip/fail，默认skip；不影响订单关联和逐字段对比。DB模式按实例分别查询MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，MT5_TS2沿用TS2路由。路径可迁移：统一读取granularity-deal.csv；先自检加载一次，再按同一数据集计算业务循环次数；缺文件/空数据显式失败。支持competition_history_csv_file及competition_history_data_dir变量或-J参数。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
@@ -49625,7 +49625,7 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
           </collectionProp>
         </Arguments>
         <hashTree/>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="23交易大赛-批量查询完全关闭持仓生命周期事务" enabled="true">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -49771,14 +49771,14 @@ try {
                   <stringProp name="Argument.metadata">=</stringProp>
                   <stringProp name="Argument.desc">手动追加DB/API对比字段名；英文逗号、分号或换行分隔，例如rate_profit。默认V1字段始终对比；如需排除字段，请填写到disabled_compare_fields，未配置跳过的默认字段和手动追加字段全部参与对比。</stringProp>
                 </elementProp>
-                <elementProp name="competition_history_db_api_disabled_compare_fields" elementType="Argument">
-                  <stringProp name="Argument.name">competition_history_db_api_disabled_compare_fields</stringProp>
+                <elementProp name="back0003_competition_history_db_api_disabled_compare_fields" elementType="Argument">
+                  <stringProp name="Argument.name">back0003_competition_history_db_api_disabled_compare_fields</stringProp>
                   <stringProp name="Argument.value"></stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
-                  <stringProp name="Argument.desc">DB/API及自行计算/API无条件跳过字段；支持默认字段、手动追加字段、接口字段名或calc_*字段名；英文逗号、分号或换行分隔，*表示全部。不填写则所有字段继续对比。</stringProp>
+                  <stringProp name="Argument.desc">DB/API及自行计算/API无条件跳过字段（含 deal 粒度 open_commission、commission、swap，可单独配置）；支持默认字段、手动追加字段、接口字段名或calc_*字段名；英文逗号、分号或换行分隔，*表示全部。不填写则所有字段继续对比。</stringProp>
                 </elementProp>
-                <elementProp name="competition_history_db_missing_field_skip_fields" elementType="Argument">
-                  <stringProp name="Argument.name">competition_history_db_missing_field_skip_fields</stringProp>
+                <elementProp name="back0003_competition_history_db_missing_field_skip_fields" elementType="Argument">
+                  <stringProp name="Argument.name">back0003_competition_history_db_missing_field_skip_fields</stringProp>
                   <stringProp name="Argument.value">notional_calculation_version,notional_calculation_version,position_lifecycle_id,open_notional_value_usd,close_notional_value_usd,notional_status,notional_method,notional_calculation_version</stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
                   <stringProp name="Argument.desc">这些字段属于中间件生命周期/名义价值投影，原始 MT4/MT5 报表库没有对应列；接口字段本身仍做必返、类型、枚举和语义校验。移除字段后，数据库无此字段将判失败。</stringProp>
@@ -49787,7 +49787,7 @@ try {
                   <stringProp name="Argument.name">back0003_competition_history_db_api_field_tolerance_percent</stringProp>
                   <stringProp name="Argument.value">profit=20,open_price=0.01,close_price=0.01,calc_open_notional_value_usd=15,calc_close_notional_value_usd=15,swap=5%</stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
-                  <stringProp name="Argument.desc">手动字段百分比误差，格式字段名=百分比；例如rate_profit=20。以DB或自行计算期望值为基准计算abs(API-期望值)/abs(期望值)*100%，不大于配置百分比通过，大于配置百分比失败。 commission和swap默认比较，分别配置百分比，例如commission=20%,swap=5%；基准为DB，等于阈值通过，仅按百分比判断。</stringProp>
+                  <stringProp name="Argument.desc">手动字段百分比误差，格式字段名=百分比；例如rate_profit=20。以DB或自行计算期望值为基准计算abs(API-期望值)/abs(期望值)*100%，不大于配置百分比通过，大于配置百分比失败。 commission、swap 和 deal 粒度 open_commission 默认比较，分别配置百分比，例如commission=20%,swap=5%,open_commission=2%；基准为DB，等于阈值通过，仅按百分比判断。</stringProp>
                 </elementProp>
                 <elementProp name="competition_history_db_api_field_absolute_tolerance" elementType="Argument">
                   <stringProp name="Argument.name">competition_history_db_api_field_absolute_tolerance</stringProp>
@@ -49847,17 +49847,17 @@ try {
                   <stringProp name="Argument.metadata">=</stringProp>
                   <stringProp name="Argument.desc">手动追加CSV/API对比字段名；英文逗号、分号或换行分隔，例如rate_profit。默认V1字段始终对比；如需排除字段，请填写到disabled_compare_fields，未配置跳过的默认字段和手动追加字段全部参与对比。</stringProp>
                 </elementProp>
-                <elementProp name="competition_history_csv_api_disabled_compare_fields" elementType="Argument">
-                  <stringProp name="Argument.name">competition_history_csv_api_disabled_compare_fields</stringProp>
+                <elementProp name="back0003_competition_history_csv_api_disabled_compare_fields" elementType="Argument">
+                  <stringProp name="Argument.name">back0003_competition_history_csv_api_disabled_compare_fields</stringProp>
                   <stringProp name="Argument.value"></stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
-                  <stringProp name="Argument.desc">CSV/API无条件跳过字段；支持默认字段和手动追加字段，英文逗号、分号或换行分隔，*表示全部。不填写则所有字段继续对比。CSV单元格留空表示不设置期望值；填写&lt;empty&gt;或&lt;null&gt;才断言为空。</stringProp>
+                  <stringProp name="Argument.desc">CSV/API无条件跳过字段（含 deal 粒度 open_commission、commission、swap，可单独配置）；支持默认字段和手动追加字段，英文逗号、分号或换行分隔，*表示全部。不填写则所有字段继续对比。CSV单元格留空表示不设置期望值；填写&lt;empty&gt;或&lt;null&gt;才断言为空。</stringProp>
                 </elementProp>
                 <elementProp name="back0003_competition_history_csv_api_field_tolerance_percent" elementType="Argument">
                   <stringProp name="Argument.name">back0003_competition_history_csv_api_field_tolerance_percent</stringProp>
                   <stringProp name="Argument.value">profit=20,open_price=0.01,close_price=0.01</stringProp>
                   <stringProp name="Argument.metadata">=</stringProp>
-                  <stringProp name="Argument.desc">手动字段百分比误差，格式字段名=百分比；例如rate_profit=20。以CSV期望值为基准计算abs(API-CSV)/abs(CSV)*100%，不大于配置百分比通过，大于配置百分比失败。 commission和swap默认比较，分别配置百分比，例如commission=20%,swap=5%；基准为CSV，等于阈值通过，仅按百分比判断。</stringProp>
+                  <stringProp name="Argument.desc">手动字段百分比误差，格式字段名=百分比；例如rate_profit=20。以CSV期望值为基准计算abs(API-CSV)/abs(CSV)*100%，不大于配置百分比通过，大于配置百分比失败。 commission、swap 和 deal 粒度 open_commission 默认比较，分别配置百分比，例如commission=20%,swap=5%,open_commission=2%；基准为CSV，等于阈值通过，仅按百分比判断。</stringProp>
                 </elementProp>
                 <elementProp name="competition_history_csv_api_field_absolute_tolerance" elementType="Argument">
                   <stringProp name="Argument.name">competition_history_csv_api_field_absolute_tolerance</stringProp>
@@ -49967,9 +49967,12 @@ List&lt;String&gt; routeNames = [&apos;MT4_1&apos;,&apos;MT4_2&apos;,&apos;MT4_3
 Map&lt;String,String&gt; instanceRoutes = [MT4_1:&apos;MT4_1&apos;,MT4_2:&apos;MT4_2&apos;,MT4_3:&apos;MT4_3&apos;,MT5_1:&apos;MT5_1&apos;,MT5_1_TS1:&apos;MT5_1_TS1&apos;,MT5_1_TS2:&apos;MT5_1_TS2&apos;,MT5_TS2:&apos;MT5_1_TS2&apos;]
 Map&lt;String,String&gt; routeSchemas = [MT4_1:&apos;mt4_report&apos;,MT4_2:&apos;mt4demo_report&apos;,MT4_3:&apos;mt4demo_report&apos;,MT5_1:&apos;mt5_report&apos;,MT5_1_TS1:&apos;mt51ts1_report&apos;,MT5_1_TS2:&apos;mt51ts2_report&apos;]
 // 配置跳过的费用字段不进入SQL投影，也不触发MT5生命周期费用查询。
-Set&lt;String&gt; disabledFeeFields = (vars.get(&apos;competition_history_db_api_disabled_compare_fields&apos;) ?: &apos;&apos;)
-    .split(/[,;\r\n]+/).collect { it.trim().toLowerCase(Locale.ROOT).replaceAll(/[^a-z0-9*]/, &apos;&apos;) } as Set
+Set&lt;String&gt; disabledFeeFields = (vars.get(&apos;back0003_competition_history_db_api_disabled_compare_fields&apos;) ?: &apos;&apos;)
+    .split(/[,，;；\r\n]+/).collect { it.trim().toLowerCase(Locale.ROOT).replaceAll(/[^a-z0-9*]/, &apos;&apos;) } as Set
 List&lt;String&gt; feeFields = [&apos;commission&apos;, &apos;swap&apos;].findAll { !disabledFeeFields.contains(&apos;*&apos;) &amp;&amp; !disabledFeeFields.contains(it) }
+boolean needOpenFee = granularity == &apos;deal&apos; &amp;&amp; !disabledFeeFields.contains(&apos;*&apos;) &amp;&amp; !disabledFeeFields.contains(&apos;opencommission&apos;)
+vars.put(&apos;back0003_granularity&apos;, granularity)
+vars.put(&apos;back0003_allocate_open_commission&apos;, String.valueOf(needOpenFee))
 def feeProjection = { Map&lt;String,String&gt; columns -&gt;
     feeFields.collect { String field -&gt; columns[field] + &apos; AS &apos; + field + &apos;, &apos; }.join()
 }
@@ -50027,6 +50030,7 @@ SELECT
   ${mt4OpenMs} AS open_time_ms,
   ${mt4CloseMs} AS close_time_ms,
   mt.PROFIT AS profit, ${feeProjection([commission:&apos;mt.COMMISSION&apos;, swap:&apos;mt.SWAPS&apos;])}
+  ${needOpenFee ? &apos;0 AS open_commission,&apos; : &apos;&apos;}
   UPPER(TRIM(NULLIF(u.CURRENCY, &apos;&apos;))) AS account_currency,
   CAST(NULL AS DECIMAL(65,8)) AS contract_size,
   CAST(NULL AS CHAR) AS currency_profit
@@ -50089,6 +50093,7 @@ SELECT
   CONCAT(CAST(d.Login AS CHAR), &apos;:&apos;, d.Symbol, &apos;:&apos;, CAST(d.PositionID AS CHAR)) AS position_id,
   d.`Order` AS order_id,
   d.Deal AS deal_ticket,
+  ${needOpenFee ? &apos;d.PositionID AS oc_position,&apos; : &apos;&apos;}
   d.Login AS login,
   CASE d.Action WHEN 0 THEN &apos;sell&apos; WHEN 1 THEN &apos;buy&apos; ELSE &apos;&apos; END AS side,
   d.Symbol AS symbol,
@@ -50144,6 +50149,37 @@ WHERE ${dealWhere.join(&apos; AND &apos;)}
     }
     String schema = routeSchemas[route]
     String routeQuery = &apos;SELECT * FROM (&apos; + routeSqlParts.join(&apos; UNION ALL &apos;) + &apos;) competition_history ORDER BY close_time_ms DESC, instance_id ASC, login ASC, position_id ASC, deal_ticket ASC LIMIT &apos; + dbMaxRows
+// MQ-147：先限制待比对平仓行，再按账号和持仓回取完整成交历史。开仓和之前的部分平仓可早于请求下限。
+// 每个仓位的事件只传一次。顺序由 Groovy 按 TimeMsc、Deal 恢复，不能依赖 JSON_ARRAYAGG 的顺序。
+if (mt5Map &amp;&amp; needOpenFee) {
+    routeQuery = &quot;&quot;&quot;
+WITH oc_page AS (
+    ${routeQuery}
+), oc_keys AS (
+    SELECT login, oc_position, symbol, MIN(deal_ticket) AS carrier
+    FROM oc_page GROUP BY login, oc_position, symbol
+), oc_history AS (
+    SELECT k.login, k.oc_position, k.symbol, k.carrier,
+           CAST(JSON_ARRAYAGG(JSON_ARRAY(
+               CAST(h.TimeMsc AS CHAR), CAST(h.Deal AS CHAR), h.Entry,
+               CAST(h.VolumeExt AS CHAR), CAST(h.Volume AS CHAR),
+               CAST(h.VolumeClosedExt AS CHAR), CAST(h.VolumeClosed AS CHAR),
+               CAST(h.Commission AS CHAR), h.DigitsCurrency
+           )) AS CHAR) AS oc_events
+    FROM oc_keys k
+    JOIN mt5_report.mt5_deals h
+      ON h.Login = k.login AND h.PositionID = k.oc_position AND h.Symbol = k.symbol
+    WHERE h.Action IN (0,1) AND h.Entry IN (0,1,2,3) AND h.Deal &gt; 0
+    GROUP BY k.login, k.oc_position, k.symbol, k.carrier
+)
+SELECT c.*, hist.oc_events
+FROM oc_page c
+LEFT JOIN oc_history hist
+  ON hist.login = c.login AND hist.oc_position = c.oc_position
+ AND hist.symbol = c.symbol AND hist.carrier = c.deal_ticket
+ORDER BY c.close_time_ms DESC, c.instance_id ASC, c.login ASC, c.position_id ASC, c.deal_ticket ASC
+&quot;&quot;&quot;.trim()
+}
     routeSql[route] = routeQuery.replace(&apos;mt4_report.&apos;, schema + &apos;.&apos;).replace(&apos;mt5_report.&apos;, schema + &apos;.&apos;)
     if (route in [&apos;MT4_2&apos;,&apos;MT4_3&apos;]) {
         routeSql[route] = routeSql[route].replace(schema + &apos;.MT4_TRADES&apos;, schema + &apos;.mt4_trades&apos;).replace(schema + &apos;.MT4_USERS&apos;, schema + &apos;.mt4_users&apos;)
@@ -50316,11 +50352,88 @@ SampleResult.setResponseData(report + &apos;\n\n【请求Body】\n&apos; + reque
                 <stringProp name="script">List&lt;String&gt; routes = [&apos;MT4_1&apos;,&apos;MT4_2&apos;,&apos;MT4_3&apos;,&apos;MT5_1&apos;,&apos;MT5_1_TS1&apos;,&apos;MT5_1_TS2&apos;]
 List&lt;Map&gt; merged = []
 List&lt;String&gt; counts = []
+// 仅使用本实例 JDBC 证据。返回值缺键代表没有计算依据，键存在且值为 null 代表文档约定的缺开仓情形。
+// MQ-147：用 1e-8 手为整数单位；半值远离零。最后一笔取余，反手新仓不重复计费。
+def allocateOpeningFees = { List events -&gt;
+    Map shares = [:]
+    List closedTickets = []
+    BigDecimal volume = 0G, closed = 0G, pool = 0G, paid = 0G
+    boolean incomplete = false
+    def byId = { Object x -&gt; new BigInteger(x.toString()) }
+    events.sort { a,b -&gt; (a[0] &lt;=&gt; b[0]) ?: (byId(a[1]) &lt;=&gt; byId(b[1])) }
+    for (List e : events) {
+        if (e.size() != 9 || e.contains(null)) throw new IllegalArgumentException(&apos;MT5 开仓手续费来源列缺失&apos;)
+        String deal = e[1].toString()
+        int entry = e[2] as int
+        BigDecimal qty = new BigDecimal(e[3].toString())
+        if (qty.signum() == 0) qty = new BigDecimal(e[4].toString()).movePointRight(4)
+        if (entry == 0) {
+            if (qty.signum() &lt;= 0) continue
+            volume = volume - closed + qty
+            pool = pool - paid + new BigDecimal(e[7].toString())
+            paid = 0G
+            closed = 0G
+            continue
+        }
+        BigDecimal units = new BigDecimal(e[5].toString())
+        if (units.signum() == 0) units = new BigDecimal(e[6].toString()).movePointRight(4)
+        if (units.signum() == 0) units = entry == 2 &amp;&amp; volume &gt; closed ? (volume-closed).min(qty) : qty
+        if (units.signum() &lt;= 0) continue
+        closedTickets.add(deal)
+        closed += units
+        if (incomplete || volume.signum() &lt;= 0 || closed &gt; volume) {
+            // 后续超平也说明本仓位此前缺少开仓成交，不能用已知的部分金额冒充完整基准。
+            if (!incomplete) closedTickets.each { String ticket -&gt; shares[ticket] = null }
+            shares[deal] = null
+            incomplete = true
+        } else {
+            int digits = e[8] as int
+            if (digits &lt; 0 || digits &gt; 30) throw new IllegalArgumentException(&apos;DigitsCurrency 超出范围: &apos;+digits)
+            BigDecimal cumulative = (entry == 2 || closed == volume) ? pool :
+                pool.multiply(closed).divide(volume, digits, java.math.RoundingMode.HALF_UP)
+            shares[deal] = cumulative - paid
+            paid = cumulative
+        }
+        if (entry == 2) {
+            volume = (qty - units).max(BigDecimal.ZERO)
+            closed = 0G
+            pool = 0G
+            paid = 0G
+            closedTickets.clear()
+            incomplete = false
+        }
+    }
+    shares
+}
+def applyOpeningFees = { List rows -&gt;
+    Map byTicket = [:]
+    def parser = new groovy.json.JsonSlurper()
+    for (Map row : rows) {
+        def raw = row.remove(&apos;oc_events&apos;)
+        row.remove(&apos;oc_position&apos;)
+        if (raw == null) continue
+        try {
+            String json = raw instanceof byte[] ? new String((byte[])raw, &apos;UTF-8&apos;) : raw.toString()
+            Map amounts = allocateOpeningFees(parser.parseText(json) as List)
+            byTicket.putAll(amounts)
+        } catch (Exception ex) {
+            // 证据损坏时不补 null。未形成字段的行由费用断言判为数据库无此字段。
+            log.warn(&apos;open_commission 无法计算: &apos;+row.instance_id+&apos; / &apos;+row.position_id+&apos; / &apos;+ex.message)
+        }
+    }
+    for (Map row : rows) {
+        String ticket = row.deal_ticket.toString()
+        if (byTicket.containsKey(ticket)) row.open_commission = byTicket[ticket]
+    }
+}
 routes.each { String route -&gt;
     if (vars.get(&apos;competition_history_route_enabled_&apos; + route) != &apos;1&apos;) return
     Object result = vars.getObject(&apos;db_competition_history_rows_&apos; + route)
     if (!(result instanceof List)) throw new AssertionError(&apos;实例&apos; + route + &apos;的JDBC查询没有返回结果集，不能继续校验&apos;)
     List rows = result as List
+    if (route.startsWith(&apos;MT5&apos;) &amp;&amp; vars.get(&apos;back0003_allocate_open_commission&apos;) == &apos;true&apos; &amp;&amp; rows) {
+        applyOpeningFees(rows)
+    }
     rows.each { Object row -&gt;
         if (!(row instanceof Map)) throw new AssertionError(&apos;实例&apos; + route + &apos;的JDBC结果包含非对象行&apos;)
         merged &lt;&lt; new LinkedHashMap(row as Map)
@@ -50877,7 +50990,7 @@ if (bad) {
                 <hashTree/>
               </hashTree>
             </hashTree>
-            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询完全关闭持仓生命周期-${competition_history_mode}-${competition_history_case_index_display}">
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询完全关闭持仓生命周期-${competition_history_mode}-${competition_history_case_index_display}" enabled="true">
               <intProp name="HTTPSampler.connect_timeout">30000</intProp>
               <intProp name="HTTPSampler.response_timeout">60000</intProp>
               <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -50914,7 +51027,7 @@ if (bad) {
                 <stringProp name="TestPlan.comments">Authorization	Bearer 5d7636bcbb5ea1315a780d3bbed0b49909e38ff9e6427a587ee30b60ce10dbae</stringProp>
               </HeaderManager>
               <hashTree/>
-              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="断言POST /v1/positions/history/query HTTP状态码为200" enabled="true">
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="断言POST /contest/positions/history/query HTTP状态码为200" enabled="true">
                 <collectionProp name="Asserion.test_strings">
                   <stringProp name="49586">200</stringProp>
                 </collectionProp>
@@ -50974,10 +51087,10 @@ def numText = { Object v -&gt;
     BigDecimal x = n.stripTrailingZeros(); x.scale() &lt; 0 ? x.setScale(0).toPlainString() : x.toPlainString()
 }
 def idText = { Object v -&gt; integerNumber(v) ? number(v).toBigInteger().toString() : (blank(v) ? &apos;&apos; : String.valueOf(v).trim()) }
-def norm = { Object v -&gt; String.valueOf(v ?: &apos;&apos;).trim().toLowerCase().replaceAll(/[^a-z0-9]/, &apos;&apos;) }
+def norm = { Object v -&gt; String.valueOf(v ?: &apos;&apos;).trim().toLowerCase(Locale.ROOT).replaceAll(/[^a-z0-9]/, &apos;&apos;) }
 def setOf = { String raw -&gt;
     Set&lt;String&gt; out = new LinkedHashSet&lt;String&gt;()
-    String.valueOf(raw ?: &apos;&apos;).split(/[,;\r\n]+/).each { String x -&gt; if (x.trim()) out &lt;&lt; norm(x) }
+    String.valueOf(raw ?: &apos;&apos;).split(/[,，;；\r\n]+/).each { String x -&gt; if (x.trim()) out &lt;&lt; (x.trim() == &apos;*&apos; ? &apos;*&apos; : norm(x)) }
     out
 }
 def parsePercent = { String raw -&gt;
@@ -51027,7 +51140,7 @@ Set&lt;String&gt; exactIntegerFields = [&apos;login&apos;,&apos;order_id&apos;,&
 Set&lt;String&gt; ignoreCaseFields = [&apos;platform&apos;,&apos;side&apos;,&apos;account_currency&apos;,&apos;notional_status&apos;,&apos;notional_method&apos;] as Set
 def compare = { String field, Object api, Object expected, String source, Map&lt;String,BigDecimal&gt; percentMap, BigDecimal defaultPercent, Map&lt;String,BigDecimal&gt; absoluteMap, BigDecimal defaultAbsolute -&gt;
     if (blank(api) &amp;&amp; blank(expected)) {
-        String note = norm(field) == &apos;storage&apos; &amp;&amp; source == &apos;DB&apos; ? &apos;API=空 和 DB 查询字段数据是空，通过&apos; : &apos;API 和 &apos; + source + &apos; 返回都是为空，通过&apos;
+        String note = &apos;API 和 &apos; + source + &apos; 返回都是为空，通过&apos;
         return [same:true,api:&apos;&lt;empty&gt;&apos;,expected:&apos;&lt;empty&gt;&apos;,diff:&apos;N/A&apos;,percent:&apos;N/A(empty)&apos;,formula:&apos;empty == empty&apos;,note:note]
     }
     BigDecimal an = number(api)
@@ -51058,8 +51171,8 @@ def compare = { String field, Object api, Object expected, String source, Map&lt
 
 String responseText=prev.getResponseDataAsString(); Object parsed
 try { parsed=new JsonSlurper().parseText(responseText) }
-catch(Throwable e){ publish(&apos;Assertion message: /v1/positions/history/query 响应不是合法JSON | exception=&apos;+e.class.simpleName+&apos;: &apos;+e.message+&apos;\nresponse=&apos;+responseText,false); return }
-if(!(parsed instanceof Map)){ publish(&apos;Assertion message: /v1/positions/history/query 响应根节点必须是object，实际=&apos;+(parsed==null?&apos;null&apos;:parsed.getClass().name),false); return }
+catch(Throwable e){ publish(&apos;Assertion message: /contest/positions/history/query 响应不是合法JSON | exception=&apos;+e.class.simpleName+&apos;: &apos;+e.message+&apos;\nresponse=&apos;+responseText,false); return }
+if(!(parsed instanceof Map)){ publish(&apos;Assertion message: /contest/positions/history/query 响应根节点必须是object，实际=&apos;+(parsed==null?&apos;null&apos;:parsed.getClass().name),false); return }
 Map root=new LinkedHashMap((Map)parsed)
 List&lt;String&gt; envelopeFields=[&apos;data&apos;,&apos;errors&apos;,&apos;next_cursor&apos;,&apos;as_of_time_ms&apos;]
 envelopeFields.each{String f-&gt;if(!root.containsKey(f))failLines&lt;&lt;&apos; - [失败] | envelope.field=&apos;+f+&apos; | API=&lt;field-missing&gt; | 原因=必返字段缺失&apos;}
@@ -51073,6 +51186,10 @@ List&lt;Map&gt; apiRows=root.data instanceof List?root.data.findAll{it instanceo
 if(root.data instanceof List&amp;&amp;apiRows.size()!=root.data.size())failLines&lt;&lt;&apos; - [失败] | data[]存在非object元素&apos;
 List&lt;Map&gt; errors=root.errors instanceof List?root.errors.findAll{it instanceof Map}.collect{new LinkedHashMap((Map)it)}:[]
 if(root.errors instanceof List&amp;&amp;errors.size()!=root.errors.size())failLines&lt;&lt;&apos; - [失败] | errors[]存在非object元素&apos;
+boolean dealMode = vars.get(&apos;back0003_granularity&apos;) == &apos;deal&apos;
+String mode=vars.get(&apos;competition_history_mode&apos;)?:&apos;DB&apos;;boolean dbMode=mode==&apos;DB&apos;
+String disabledRaw=vars.get(dbMode?&apos;back0003_competition_history_db_api_disabled_compare_fields&apos;:&apos;back0003_competition_history_csv_api_disabled_compare_fields&apos;)?:&apos;&apos;;Set&lt;String&gt; disabled=setOf(disabledRaw)
+def fieldSkipped = { String f -&gt; disabled.contains(&apos;*&apos;) || disabled.contains(norm(f)) }
 List&lt;String&gt; fields=[&apos;instance_id&apos;,&apos;platform&apos;,&apos;position_id&apos;,&apos;position_lifecycle_id&apos;,&apos;order_id&apos;,&apos;deal_ticket&apos;,&apos;login&apos;,&apos;side&apos;,&apos;symbol&apos;,&apos;symbol_id&apos;,&apos;volume_lots&apos;,&apos;open_price&apos;,&apos;close_price&apos;,&apos;open_time_ms&apos;,&apos;close_time_ms&apos;,&apos;profit&apos;,&apos;account_currency&apos;,&apos;open_notional_value_usd&apos;,&apos;close_notional_value_usd&apos;,&apos;notional_status&apos;,&apos;notional_method&apos;,&apos;notional_calculation_version&apos;]
 
 // ZERO_VOLUME_ORDER_PREMATCH_V2：字段契约和排序校验前，按正式DB关联的身份键优先级唯一预匹配；只有API/DB volume_lots同时为0才整单跳过。
@@ -51116,27 +51233,27 @@ try{toMs=Long.parseLong(vars.get(&apos;competition_history_to_time_ms&apos;)?:&a
 
 apiRows.eachWithIndex{Map row,int i-&gt;
     if(zeroVolumeDbByApiRow.containsKey(i+1)||zeroVolumeNoDbApiRows.contains(i+1))return
-    fields.each{String f-&gt;if(!row.containsKey(f))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | API=&lt;field-missing&gt; | 原因=接口缺少必返字段&apos;}
-    [&apos;instance_id&apos;,&apos;position_id&apos;,&apos;position_lifecycle_id&apos;,&apos;symbol&apos;].each{String f-&gt;if(row.containsKey(f)&amp;&amp;(!(row[f] instanceof String)||!String.valueOf(row[f]).trim()))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=非空string | API=&apos;+row[f]}
-    if(row.containsKey(&apos;platform&apos;)&amp;&amp;!(row.platform in [&apos;mt4&apos;,&apos;mt5&apos;]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=platform | 期望=mt4或mt5 | API=&apos;+row.platform
-    if(row.containsKey(&apos;side&apos;)&amp;&amp;!(row.side in [&apos;buy&apos;,&apos;sell&apos;]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=side | 期望=buy或sell | API=&apos;+row.side
-    if(row.containsKey(&apos;login&apos;)&amp;&amp;(!jsonInteger(row.login)||number(row.login)&lt;=BigDecimal.ZERO||number(row.login)&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=login | 期望=正int64 JSON整数 | API=&apos;+numText(row.login)
-    if(row.containsKey(&apos;order_id&apos;)&amp;&amp;row.order_id!=null&amp;&amp;(!jsonInteger(row.order_id)||number(row.order_id)&lt;int64Min||number(row.order_id)&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=order_id | 期望=int64 JSON整数|null | API=&apos;+row.order_id
-    if(row.containsKey(&apos;deal_ticket&apos;)&amp;&amp;row.deal_ticket!=null&amp;&amp;(!jsonInteger(row.deal_ticket)||number(row.deal_ticket)&lt;int64Min||number(row.deal_ticket)&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=deal_ticket | 期望=int64 JSON整数|null | API=&apos;+row.deal_ticket
-    if(row.containsKey(&apos;symbol_id&apos;)&amp;&amp;row.symbol_id!=null&amp;&amp;(!(row.symbol_id instanceof String)||!String.valueOf(row.symbol_id).trim()))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=symbol_id | 期望=非空string|null&apos;
-    [&apos;volume_lots&apos;,&apos;open_price&apos;,&apos;close_price&apos;,&apos;profit&apos;].each{String f-&gt;if(row.containsKey(f)&amp;&amp;!jsonNumber(row[f]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=JSON number且不可为空 | API=&apos;+row[f]}
-    if(jsonNumber(row.volume_lots)&amp;&amp;number(row.volume_lots)&lt;BigDecimal.ZERO)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=volume_lots | API=&apos;+numText(row.volume_lots)+&apos; | 原因=历史订单手数不能小于0；MT4零手数历史订单允许返回&apos;
-    [&apos;open_time_ms&apos;,&apos;close_time_ms&apos;].each{String f-&gt;if(row.containsKey(f)&amp;&amp;(!jsonInteger(row[f])||number(row[f])&lt;BigDecimal.ZERO||number(row[f])&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=非负int64 JSON整数 | API=&apos;+numText(row[f])}
-    if(integerNumber(row.open_time_ms)&amp;&amp;integerNumber(row.close_time_ms)&amp;&amp;number(row.open_time_ms)&gt;BigDecimal.ZERO&amp;&amp;number(row.close_time_ms)&lt;number(row.open_time_ms))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | open_time_ms=&apos;+numText(row.open_time_ms)+&apos; | close_time_ms=&apos;+numText(row.close_time_ms)+&apos; | 原因=最终平仓时间早于首次开仓时间&apos;
-    if(integerNumber(row.close_time_ms)&amp;&amp;fromMs&gt;0L&amp;&amp;number(row.close_time_ms)&lt;new BigDecimal(fromMs))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | close_time_ms=&apos;+numText(row.close_time_ms)+&apos; | 原因=小于请求from_time_ms=&apos;+fromMs
-    if(integerNumber(row.close_time_ms)&amp;&amp;toMs&gt;0L&amp;&amp;number(row.close_time_ms)&gt;new BigDecimal(toMs))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | close_time_ms=&apos;+numText(row.close_time_ms)+&apos; | 原因=大于请求to_time_ms=&apos;+toMs
-    if(row.containsKey(&apos;account_currency&apos;)&amp;&amp;row.account_currency!=null){String c=row.account_currency instanceof String?String.valueOf(row.account_currency).trim():&apos;&apos;;if(!c)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=account_currency | 期望=非空大写string|null&apos;;else if(c!=c.toUpperCase(Locale.ROOT))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=account_currency | API=&apos;+c+&apos; | 期望=规范化大写币种&apos;}
+    fields.each{String f-&gt;if(!fieldSkipped(f) &amp;&amp; !row.containsKey(f))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | API=&lt;field-missing&gt; | 原因=接口缺少必返字段&apos;}
+    [&apos;instance_id&apos;,&apos;position_id&apos;,&apos;position_lifecycle_id&apos;,&apos;symbol&apos;].each{String f-&gt;if(!fieldSkipped(f) &amp;&amp; row.containsKey(f)&amp;&amp;(!(row[f] instanceof String)||!String.valueOf(row[f]).trim()))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=非空string | API=&apos;+row[f]}
+    if(!fieldSkipped(&apos;platform&apos;) &amp;&amp; row.containsKey(&apos;platform&apos;)&amp;&amp;!(row.platform in [&apos;mt4&apos;,&apos;mt5&apos;]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=platform | 期望=mt4或mt5 | API=&apos;+row.platform
+    if(!fieldSkipped(&apos;side&apos;) &amp;&amp; row.containsKey(&apos;side&apos;)&amp;&amp;!(row.side in [&apos;buy&apos;,&apos;sell&apos;]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=side | 期望=buy或sell | API=&apos;+row.side
+    if(!fieldSkipped(&apos;login&apos;) &amp;&amp; row.containsKey(&apos;login&apos;)&amp;&amp;(!jsonInteger(row.login)||number(row.login)&lt;=BigDecimal.ZERO||number(row.login)&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=login | 期望=正int64 JSON整数 | API=&apos;+numText(row.login)
+    if(!fieldSkipped(&apos;order_id&apos;) &amp;&amp; row.containsKey(&apos;order_id&apos;)&amp;&amp;row.order_id!=null&amp;&amp;(!jsonInteger(row.order_id)||number(row.order_id)&lt;int64Min||number(row.order_id)&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=order_id | 期望=int64 JSON整数|null | API=&apos;+row.order_id
+    if(!fieldSkipped(&apos;deal_ticket&apos;) &amp;&amp; row.containsKey(&apos;deal_ticket&apos;)&amp;&amp;row.deal_ticket!=null&amp;&amp;(!jsonInteger(row.deal_ticket)||number(row.deal_ticket)&lt;int64Min||number(row.deal_ticket)&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=deal_ticket | 期望=int64 JSON整数|null | API=&apos;+row.deal_ticket
+    if(!fieldSkipped(&apos;symbol_id&apos;) &amp;&amp; row.containsKey(&apos;symbol_id&apos;)&amp;&amp;row.symbol_id!=null&amp;&amp;(!(row.symbol_id instanceof String)||!String.valueOf(row.symbol_id).trim()))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=symbol_id | 期望=非空string|null&apos;
+    [&apos;volume_lots&apos;,&apos;open_price&apos;,&apos;close_price&apos;,&apos;profit&apos;].each{String f-&gt;if(!fieldSkipped(f) &amp;&amp; row.containsKey(f) &amp;&amp; !(dealMode &amp;&amp; f == &apos;open_price&apos; &amp;&amp; row[f] == null) &amp;&amp; !jsonNumber(row[f]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=JSON number且不可为空 | API=&apos;+row[f]}
+    if(!fieldSkipped(&apos;volume_lots&apos;) &amp;&amp; jsonNumber(row.volume_lots)&amp;&amp;number(row.volume_lots)&lt;BigDecimal.ZERO)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=volume_lots | API=&apos;+numText(row.volume_lots)+&apos; | 原因=历史订单手数不能小于0；MT4零手数历史订单允许返回&apos;
+    [&apos;open_time_ms&apos;,&apos;close_time_ms&apos;].each{String f-&gt;if(!fieldSkipped(f) &amp;&amp; row.containsKey(f) &amp;&amp; !(dealMode &amp;&amp; f == &apos;open_time_ms&apos; &amp;&amp; row[f] == null) &amp;&amp; (!jsonInteger(row[f])||number(row[f])&lt;BigDecimal.ZERO||number(row[f])&gt;int64Max))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=非负int64 JSON整数 | API=&apos;+numText(row[f])}
+    if(!fieldSkipped(&apos;open_time_ms&apos;) &amp;&amp; !fieldSkipped(&apos;close_time_ms&apos;) &amp;&amp; integerNumber(row.open_time_ms)&amp;&amp;integerNumber(row.close_time_ms)&amp;&amp;number(row.open_time_ms)&gt;BigDecimal.ZERO&amp;&amp;number(row.close_time_ms)&lt;number(row.open_time_ms))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | open_time_ms=&apos;+numText(row.open_time_ms)+&apos; | close_time_ms=&apos;+numText(row.close_time_ms)+&apos; | 原因=最终平仓时间早于首次开仓时间&apos;
+    if(!fieldSkipped(&apos;close_time_ms&apos;) &amp;&amp; integerNumber(row.close_time_ms)&amp;&amp;fromMs&gt;0L&amp;&amp;number(row.close_time_ms)&lt;new BigDecimal(fromMs))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | close_time_ms=&apos;+numText(row.close_time_ms)+&apos; | 原因=小于请求from_time_ms=&apos;+fromMs
+    if(!fieldSkipped(&apos;close_time_ms&apos;) &amp;&amp; integerNumber(row.close_time_ms)&amp;&amp;toMs&gt;0L&amp;&amp;number(row.close_time_ms)&gt;new BigDecimal(toMs))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | close_time_ms=&apos;+numText(row.close_time_ms)+&apos; | 原因=大于请求to_time_ms=&apos;+toMs
+    if(!fieldSkipped(&apos;account_currency&apos;) &amp;&amp; row.containsKey(&apos;account_currency&apos;)&amp;&amp;row.account_currency!=null){String c=row.account_currency instanceof String?String.valueOf(row.account_currency).trim():&apos;&apos;;if(!c)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=account_currency | 期望=非空大写string|null&apos;;else if(c!=c.toUpperCase(Locale.ROOT))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=account_currency | API=&apos;+c+&apos; | 期望=规范化大写币种&apos;}
     [&apos;open_notional_value_usd&apos;,&apos;close_notional_value_usd&apos;].each{String f-&gt;
-        if(row.containsKey(f)&amp;&amp;row[f]!=null){BigDecimal n=number(row[f]);if(!jsonNumber(row[f]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=JSON number|null&apos;;else if(n&lt;BigDecimal.ZERO)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | API=&apos;+numText(n)+&apos; | 原因=名义价值不能小于0&apos;;else if(n.movePointRight(5).stripTrailingZeros().scale()&gt;0)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | API=&apos;+numText(n)+&apos; | 原因=必须符合multipleOf=0.00001的五位小数语义&apos;}
+        if(!fieldSkipped(f) &amp;&amp; row.containsKey(f)&amp;&amp;row[f]!=null){BigDecimal n=number(row[f]);if(!jsonNumber(row[f]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | 期望=JSON number|null&apos;;else if(n&lt;BigDecimal.ZERO)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | API=&apos;+numText(n)+&apos; | 原因=名义价值不能小于0&apos;;else if(n.movePointRight(5).stripTrailingZeros().scale()&gt;0)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | API=&apos;+numText(n)+&apos; | 原因=必须符合multipleOf=0.00001的五位小数语义&apos;}
     }
-    if(row.containsKey(&apos;notional_status&apos;)&amp;&amp;!(row.notional_status in [&apos;resolved&apos;,&apos;unresolved&apos;]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=notional_status | API=&apos;+row.notional_status+&apos; | 期望=resolved或unresolved&apos;
-    if(row.containsKey(&apos;notional_method&apos;)&amp;&amp;row.notional_method!=&apos;event_time_usd_mid_price&apos;)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=notional_method | API=&apos;+row.notional_method+&apos; | 期望=event_time_usd_mid_price&apos;
-    if(row.notional_status==&apos;resolved&apos;&amp;&amp;(row.open_notional_value_usd==null||row.close_notional_value_usd==null))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | notional_status=resolved | 原因=开仓和平仓名义价值必须都非空&apos;
+    if(!fieldSkipped(&apos;notional_status&apos;) &amp;&amp; row.containsKey(&apos;notional_status&apos;)&amp;&amp;!(row.notional_status in [&apos;resolved&apos;,&apos;unresolved&apos;]))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=notional_status | API=&apos;+row.notional_status+&apos; | 期望=resolved或unresolved&apos;
+    if(!fieldSkipped(&apos;notional_method&apos;) &amp;&amp; row.containsKey(&apos;notional_method&apos;)&amp;&amp;row.notional_method!=&apos;event_time_usd_mid_price&apos;)failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | field=notional_method | API=&apos;+row.notional_method+&apos; | 期望=event_time_usd_mid_price&apos;
+    if(!fieldSkipped(&apos;notional_status&apos;) &amp;&amp; row.notional_status==&apos;resolved&apos;&amp;&amp;((!fieldSkipped(&apos;open_notional_value_usd&apos;) &amp;&amp; row.open_notional_value_usd==null)||(!fieldSkipped(&apos;close_notional_value_usd&apos;) &amp;&amp; row.close_notional_value_usd==null)))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | notional_status=resolved | 原因=开仓和平仓名义价值必须都非空&apos;
     String accountKey=String.valueOf(row.instance_id?:&apos;&apos;)+&apos;|&apos;+idText(row.login)
     if(requestedKeys&amp;&amp;!requestedKeys.contains(accountKey))failLines&lt;&lt;&apos; - [失败] | data.row=&apos;+(i+1)+&apos; | account=&apos;+accountKey+&apos; | 原因=返回请求之外账户的数据&apos;
     String lifecycleKey=String.valueOf(row.instance_id?:&apos;&apos;)+&apos;|&apos;+String.valueOf(row.position_lifecycle_id?:&apos;&apos;)
@@ -51195,9 +51312,9 @@ boolean allowPartial=boolVar(&apos;competition_history_allow_partial_errors&apos
 if(errors&amp;&amp;!allowPartial)errors.eachWithIndex{Map e,int i-&gt;failLines&lt;&lt;&apos; - [失败] | errors.row=&apos;+(i+1)+&apos; | instance_id=&apos;+e.instance_id+&apos; | login=&apos;+idText(e.login)+&apos; | code=&apos;+e.code+&apos; | message=&apos;+e.message+&apos; | 备注=allow_partial_errors=false&apos;}
 else if(errors&amp;&amp;allowPartial)errors.eachWithIndex{Map e,int i-&gt;skipLines&lt;&lt;&apos; - [跳过] | errors.row=&apos;+(i+1)+&apos; | instance_id=&apos;+e.instance_id+&apos; | login=&apos;+idText(e.login)+&apos; | code=&apos;+e.code+&apos; | message=&apos;+e.message+&apos; | 备注=字段契约已校验，业务部分错误按配置允许&apos;}
 
-String mode=vars.get(&apos;competition_history_mode&apos;)?:&apos;DB&apos;;boolean dbMode=mode==&apos;DB&apos;
-String disabledRaw=vars.get(dbMode?&apos;competition_history_db_api_disabled_compare_fields&apos;:&apos;competition_history_csv_api_disabled_compare_fields&apos;)?:&apos;&apos;;Set&lt;String&gt; disabled=setOf(disabledRaw)
-String missingSkipRaw=vars.get(&apos;competition_history_db_missing_field_skip_fields&apos;)?:&apos;&apos;;Set&lt;String&gt; missingSkip=setOf(missingSkipRaw)
+
+
+String missingSkipRaw=vars.get(&apos;back0003_competition_history_db_missing_field_skip_fields&apos;)?:&apos;&apos;;Set&lt;String&gt; missingSkip=setOf(missingSkipRaw)
 // JMeter 在测试计划启动时合并用户定义的变量。专属名称避免同名线程组覆盖手动配置。
 String percentPrefix = dbMode ? &apos;back0003_competition_history_db_api_&apos; : &apos;back0003_competition_history_csv_api_&apos;
 String percentKey = percentPrefix + &apos;field_tolerance_percent&apos;
@@ -51229,8 +51346,10 @@ Map reportCsvApiRow=null
 Map&lt;Integer,Map&gt; matchedDbByApiRow=[:]
 Map&lt;Integer,List&lt;Map&gt;&gt; diagnosticDbByApiRow=[:]
 List&lt;String&gt; feeFields = [&apos;commission&apos;, &apos;swap&apos;]
+if (dealMode) feeFields &lt;&lt; &apos;open_commission&apos;
+Set feeNames = [&apos;commission&apos;,&apos;swap&apos;,&apos;opencommission&apos;] as Set
 Map&lt;String,BigDecimal&gt; feePercents = feeFields.collectEntries { String field -&gt;
-    [(field): percentMap.containsKey(field) ? percentMap[field] : defaultPercent]
+    [(field): percentMap.containsKey(norm(field)) ? percentMap[norm(field)] : defaultPercent]
 }
 def compareFees = { Map apiRow, Map expectedRow, String source, int rowNo -&gt;
     // 只有已配对的行才有字段。没有候选行的情况由关联阶段统一报告。
@@ -51242,13 +51361,13 @@ def compareFees = { Map apiRow, Map expectedRow, String source, int rowNo -&gt;
         String line = &apos;data.row=&apos; + rowNo + &apos; | field=&apos; + field +
             &apos; | API=&apos; + (apiHasField ? numText(apiValue) : &apos;&lt;field-missing&gt;&apos;) +
             &apos; | &apos; + source + &apos;=&apos; + (expected.exists ? numText(expected.value) : &apos;&lt;field-missing&gt;&apos;)
-        if (disabled.contains(&apos;*&apos;) || disabled.contains(field)) {
+        if (fieldSkipped(field)) {
             skipLines &lt;&lt; &apos; - [跳过] | &apos; + line + &apos; | 备注=&apos; + source + &apos;/API无条件跳过配置&apos;
             return
         }
         if (!expected.exists) {
             String reason = source == &apos;DB&apos; ? &apos;数据库无此字段&apos; : &apos;CSV表头缺少字段&apos;
-            if (source == &apos;DB&apos; &amp;&amp; (missingSkip.contains(&apos;*&apos;) || missingSkip.contains(field))) {
+            if (source == &apos;DB&apos; &amp;&amp; (missingSkip.contains(&apos;*&apos;) || missingSkip.contains(norm(field)))) {
                 skipLines &lt;&lt; &apos; - [跳过] | &apos; + line + &apos; | 备注=&apos; + reason + &apos;，已按配置跳过&apos;
             } else {
                 failLines &lt;&lt; &apos; - [失败] | &apos; + line + &apos; | 备注=&apos; + reason
@@ -51344,7 +51463,7 @@ if(dbMode){
             &apos; | 实例JDBC行数=&apos;+(stats.rows==null?&apos;&lt;未取得&gt;&apos;:stats.rows)+
             &apos; | 该账号JDBC行数=&apos;+(stats.rows==null?&apos;&lt;未取得&gt;&apos;:rawCount)+
             &apos; | 该账号合并后行数=&apos;+mergedCount+&apos; | &apos;+reason+
-            &apos; | 未执行DB逐字段对比（含commission、swap），未将缺行当作缺字段&apos;
+            &apos; | 未执行DB逐字段对比（含当前粒度的费用字段），未将缺行当作缺字段&apos;
     }
     Map apiByPosition=[:].withDefault{[]}
     apiRows.eachWithIndex{Map row,int i-&gt;Map key=dbKey(row);if(key.instance&amp;&amp;key.login&amp;&amp;key.position)apiByPosition[identityKey(key.instance,key.login,key.position)]&lt;&lt;(i+1)}
@@ -51495,7 +51614,7 @@ if(dbMode){
         }
         List&lt;String&gt; dbCompareFields=new ArrayList&lt;String&gt;(fields)
         String dbManualCompareRaw=vars.get(&apos;competition_history_db_api_manual_compare_fields&apos;)?:&apos;&apos;
-        String.valueOf(dbManualCompareRaw).split(/[,;\r\n]+/).each{String configuredField-&gt;String fieldName=String.valueOf(configuredField?:&apos;&apos;).trim();if(fieldName&amp;&amp;!feeFields.contains(norm(fieldName))&amp;&amp;!dbCompareFields.any{norm(it)==norm(fieldName)})dbCompareFields&lt;&lt;fieldName}
+        String.valueOf(dbManualCompareRaw).split(/[,;\r\n]+/).each{String configuredField-&gt;String fieldName=String.valueOf(configuredField?:&apos;&apos;).trim();if(fieldName&amp;&amp;!feeNames.contains(norm(fieldName))&amp;&amp;!dbCompareFields.any{norm(it)==norm(fieldName)})dbCompareFields&lt;&lt;fieldName}
         dbCompareFields.each{String f-&gt;
             Map a=lookup(apiRow,f),d=lookup(dbRow,f)
             if(disabled.contains(&apos;*&apos;)||disabled.contains(norm(f))){skipLines&lt;&lt;&apos; - [跳过] | data.row=&apos;+(i+1)+&apos; | field=&apos;+f+&apos; | API=&apos;+(a.exists?numText(a.value):&apos;&lt;field-missing&gt;&apos;)+&apos; | DB=&apos;+(d.exists?numText(d.value):&apos;&lt;field-missing&gt;&apos;)+&apos; | 备注=DB/API无条件跳过配置&apos;;return}
@@ -51518,11 +51637,11 @@ dbRows.eachWithIndex{Map r,int j-&gt;if(!used.contains(j)){unmatchedDbCount++;Ma
 }else{
     List&lt;String&gt; csvCompareFields=new ArrayList&lt;String&gt;(fields)
     String csvManualCompareRaw=vars.get(&apos;competition_history_csv_api_manual_compare_fields&apos;)?:&apos;&apos;
-    String.valueOf(csvManualCompareRaw).split(/[,;\r\n]+/).each{String configuredField-&gt;String fieldName=String.valueOf(configuredField?:&apos;&apos;).trim();if(fieldName&amp;&amp;!feeFields.contains(norm(fieldName))&amp;&amp;!csvCompareFields.any{norm(it)==norm(fieldName)})csvCompareFields&lt;&lt;fieldName}
+    String.valueOf(csvManualCompareRaw).split(/[,;\r\n]+/).each{String configuredField-&gt;String fieldName=String.valueOf(configuredField?:&apos;&apos;).trim();if(fieldName&amp;&amp;!feeNames.contains(norm(fieldName))&amp;&amp;!csvCompareFields.any{norm(it)==norm(fieldName)})csvCompareFields&lt;&lt;fieldName}
     Map csvRow=vars.getObject(&apos;competition_history_current_csv_row&apos;) instanceof Map?new LinkedHashMap((Map)vars.getObject(&apos;competition_history_current_csv_row&apos;)):[:]
     String expectedInstance=String.valueOf(csvRow.instance_id?:csvRow.instanceid?:&apos;&apos;).trim();String expectedLogin=idText(csvRow.login)
     String wantedLifecycle=String.valueOf(csvRow.position_lifecycle_id?:&apos;&apos;).trim(),wantedPosition=String.valueOf(csvRow.position_id?:&apos;&apos;).trim(),wantedOrder=idText(csvRow.order_id),wantedSymbol=String.valueOf(csvRow.symbol?:&apos;&apos;).trim()
-    List&lt;Map&gt; candidates=apiRows.findAll{Map r-&gt;if(String.valueOf(r.instance_id?:&apos;&apos;)!=expectedInstance||idText(r.login)!=expectedLogin)return false;if(wantedLifecycle)return String.valueOf(r.position_lifecycle_id?:&apos;&apos;)==wantedLifecycle;if(wantedPosition)return String.valueOf(r.position_id?:&apos;&apos;)==wantedPosition;if(wantedOrder)return idText(r.order_id)==wantedOrder;wantedSymbol?String.valueOf(r.symbol?:&apos;&apos;)==wantedSymbol:true}
+    List&lt;Map&gt; candidates=apiRows.findAll{Map r-&gt;if(String.valueOf(r.instance_id?:&apos;&apos;)!=expectedInstance||idText(r.login)!=expectedLogin)return false;if(dealMode &amp;&amp; idText(csvRow.deal_ticket) &amp;&amp; idText(r.deal_ticket)!=idText(csvRow.deal_ticket))return false;if(wantedLifecycle)return String.valueOf(r.position_lifecycle_id?:&apos;&apos;)==wantedLifecycle;if(wantedPosition)return String.valueOf(r.position_id?:&apos;&apos;)==wantedPosition;if(wantedOrder)return idText(r.order_id)==wantedOrder;wantedSymbol?String.valueOf(r.symbol?:&apos;&apos;)==wantedSymbol:true}
     if(candidates.size()!=1)failLines&lt;&lt;&apos; - [失败] | CSV行=&apos;+vars.get(&apos;competition_history_csv_line_no&apos;)+&apos; | account=&apos;+expectedInstance+&apos;|&apos;+expectedLogin+&apos; | lifecycle=&apos;+(wantedLifecycle?:&apos;&lt;empty&gt;&apos;)+&apos; | position=&apos;+(wantedPosition?:&apos;&lt;empty&gt;&apos;)+&apos; | 原因=接口匹配记录应为1条，实际=&apos;+candidates.size()
     else{Map apiRow=candidates[0];reportCsvApiRow=apiRow;compareFees(apiRow, csvRow, &apos;CSV&apos;, apiRows.indexOf(apiRow)+1);csvCompareFields.each{String f-&gt;
         Map a=lookup(apiRow,f);Object rawObj;boolean has=true
@@ -51596,17 +51715,18 @@ List&lt;String&gt; displayOkLines=okLines.collect{withHistoryTradeContext(it)}
 List&lt;String&gt; displaySkipLines=skipLines.collect{withHistoryTradeContext(it)}
 String status=failLines.isEmpty()?&apos;PASS&apos;:&apos;FAIL&apos;;List&lt;String&gt; report=[]
 report&lt;&lt;&apos;Assertion message: 交易大赛-批量查询完全关闭持仓生命周期 V1响应每字段/DB或CSV校验 | status=&apos;+status+&apos; | mode=&apos;+mode+&apos; | case=&apos;+vars.get(&apos;competition_history_case_index_display&apos;)+&apos;/&apos;+vars.get(&apos;competition_history_case_total&apos;)+&apos; | CSV行=&apos;+vars.get(&apos;competition_history_csv_line_no&apos;)+&apos; | shujuku=&apos;+vars.get(&apos;competition_history_shujuku&apos;)
-report &lt;&lt; &apos;接口: POST /contest/positions/history/query | 线程组: 23-back0003 | 文档: mt-hub-openapi-1.66.61版本.html&apos;
+report &lt;&lt; &apos;接口: POST /contest/positions/history/query | 线程组: 23-back0003 | 文档: mt-hub-openapi-1.66.65.html&apos;
+report &lt;&lt; (dealMode ? &apos;deal粒度 open_commission：MT4=0；MT5按本仓位成交顺序分摊，按DigitsCurrency累计舍入后作差，清仓取余。缺开仓或超平为null，未取得来源列判缺字段。&apos; : &apos;position粒度：commission 已含生命周期费用，不校验 open_commission。&apos;)
 report &lt;&lt; (&apos;百分比配置变量=&apos; + percentKey + &apos; | 默认误差=&apos; + numText(defaultPercent) + &apos;% | &apos; +
     feeFields.collect { String field -&gt;
-        String setting = disabled.contains(&apos;*&apos;) || disabled.contains(field) ? &apos;已跳过&apos; :
-            numText(feePercents[field]) + &apos;%&apos; + (percentMap.containsKey(field) ? &apos;（字段配置）&apos; : &apos;（默认值）&apos;)
+        String setting = fieldSkipped(field) ? &apos;已跳过&apos; :
+            numText(feePercents[field]) + &apos;%&apos; + (percentMap.containsKey(norm(field)) ? &apos;（字段配置）&apos; : &apos;（默认值）&apos;)
         field + &apos;=&apos; + setting
     }.join(&apos; | &apos;))
 report&lt;&lt;&apos;响应字段范围: envelope=[&apos;+envelopeFields.join(&apos;,&apos;)+&apos;] | data[]=[&apos;+(fields + feeFields).join(&apos;,&apos;)+&apos;] | errors[]=[&apos;+allowedErrorFields.join(&apos;,&apos;)+&apos;]&apos;
 report&lt;&lt;&apos;响应信封: data=&apos;+apiRows.size()+&apos; | errors=&apos;+errors.size()+&apos; | next_cursor=&apos;+(blank(root.next_cursor)?&apos;&lt;empty&gt;&apos;:root.next_cursor)+&apos; | as_of_time_ms=&apos;+numText(root.as_of_time_ms)
 report&lt;&lt;&apos;请求close_time范围=[&apos;+fromMs+&apos;,&apos;+toMs+&apos;]；数据库缺失字段跳过配置=[&apos;+missingSkipRaw+&apos;]；字段不存在与字段值为空严格区分&apos;
-report&lt;&lt;&apos;DB聚合说明: MT4_1/MT5_1使用原报表库，MT4_2/MT4_3使用mt4demo_report小写表，MT5_1_TS1/MT5_1_TS2按更新后的结构使用各自库的mt5_deals和mt5_daily基础表；按实例查询后合并。MT5平仓成交直接按TimeMsc原始列限定时间范围，开仓聚合排除请求结束时间之后的成交；MT5 JDBC超时上限120秒。MT4按已关闭交易且排除epoch未平仓哨兵；MT5按Login/PositionID/Symbol聚合开平Deal，平仓有效手数优先使用VolumeClosedExt/VolumeClosed，并排除mt5_positions中仍存在的当前持仓。&apos;
+report&lt;&lt;&apos;DB聚合说明: MT4_1/MT5_1使用原报表库，MT4_2/MT4_3使用mt4demo_report小写表，MT5_1_TS1/MT5_1_TS2按更新后的结构使用各自库的mt5_deals和mt5_daily基础表；按实例查询后合并。MT5平仓成交直接按TimeMsc原始列限定时间范围，开仓聚合排除请求结束时间之后的成交；MT5 JDBC超时上限120秒。MT4按已关闭交易且排除epoch未平仓哨兵；MT5按Login/PositionID/Symbol聚合开平Deal，平仓有效手数优先使用VolumeClosedExt/VolumeClosed。&apos;
 report&lt;&lt;&apos;notional_status独立判断: 按《订单名义价值计算公式.v1.md》5分支选择路径；公式3按Quote Currency查找USD转换品种；合约规格、币种、开平仓价格和所需Bid/Ask完整时resolved，否则unresolved。&apos;
 report&lt;&lt;&apos;名义价值独立计算: 公式3=ContractSize*Lots*Open/ClosePrice*ExchangeUSD；USD在后ExchangeUSD=(Bid+Ask)/2，USD在前ExchangeUSD=2/(Bid+Ask)；开仓、平仓分别计算，calc_bilateral_notional_value_usd=开仓+平仓；最终名义价值保留5位HALF_UP。其他4类公式保持原逻辑。&apos;
 report&lt;&lt;&apos;报价口径警示: get_symbol_ex是调用时当前Bid/Ask，不是开/平仓历史时点报价；明细以quote_source=get_symbol_ex_current_quote标识。&apos;
@@ -51622,9 +51742,9 @@ if (dbMode) {
 }
 report&lt;&lt;&apos;DB/API关联内部异常处理: field=db_api_association_internal_error | competition_history_db_api_association_internal_policy=&apos;+associationInternalPolicy+&apos; | affected_db_rows=&apos;+associationInternalCount+&apos; | skip仅列入跳过明细，不计失败，也不计自动匹配通过；其他真实差异和失败保持原判定。&apos;
 report&lt;&lt;&apos;数值误差配置: percent=[&apos;+percentRaw+&apos;] | absolute=[&apos;+absoluteRaw+&apos;]&apos;
-report&lt;&lt;&apos;commission/swap: 默认逐字段比较，按配置独立跳过。百分比以abs(DB或CSV)为分母，等于阈值通过。双方均空通过；单方为空或数据库无字段失败。&apos;
+report&lt;&lt;&apos;commission/swap及deal粒度的open_commission: 默认逐字段比较，按配置独立跳过。百分比以abs(DB或CSV)为分母，等于阈值通过。双方均空通过；单方为空或数据库无字段失败。&apos;
 report&lt;&lt;&apos;旧字段空值规则: API/DB均空通过；API=0且DB空通过；storage均空通过；数据库无字段默认失败，只有配置后才跳过。&apos;
-report&lt;&lt;&apos;零手数订单规则: API零手数且无对应DB行，整行跳过，不假设DB手数为0；双方唯一匹配且手数均为0时，保留commission/swap校验，其他字段沿用跳过规则。&apos;
+report&lt;&lt;&apos;零手数订单规则: API零手数且无对应DB行，整行跳过，不假设DB手数为0；双方唯一匹配且手数均为0时，保留本粒度的费用校验，其他字段沿用跳过规则。&apos;
 report&lt;&lt;&apos;排序处理规则: competition_history_sort_violation_policy=&apos;+sortPolicy+&apos;；skip时data排序错误和data稳定排序错误列入跳过明细，fail时列入失败明细；排序检查不阻断当前订单按deal_ticket/order_id关联DB及逐字段对比；跳过备注：对比状态=&apos;+sortComparisonState+&apos;，不是问题&apos;
 report&lt;&lt;&apos;生命周期关联规则: 第一优先级=instance_id+login+position_id；命中多条DB记录时优先按deal_ticket唯一消歧，再按order_id辅助消歧。同一Position下的多笔平仓成交必须分别关联对应DB行并逐字段对比；重复判定键=instance_id+position_lifecycle_id+deal_ticket（deal_ticket缺失时回退order_id），不再将同一生命周期下的不同订单误判为重复。&apos;
 report&lt;&lt;&apos;接口未返回判定规则: DB行未进入used集合时，再按instance_id+login+position_id遍历API结果复核；API已有相同Position则按association_internal_policy列入跳过或失败明细；仅对API不存在相同Position的记录继续沿用原分页及未匹配行策略。&apos;
@@ -51640,7 +51760,7 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
             </hashTree>
           </hashTree>
         </hashTree>
-        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查">
+        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查" enabled="true">
           <stringProp name="cacheKey">true</stringProp>
           <stringProp name="filename"></stringProp>
           <stringProp name="parameters"></stringProp>
@@ -51698,7 +51818,7 @@ log.info(report)
 </stringProp>
         </JSR223Listener>
         <hashTree/>
-        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树-23专用完整明细（服务器XML JTL）">
+        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树-23专用完整明细（服务器XML JTL）" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
             <name>saveConfig</name>
@@ -51740,7 +51860,7 @@ log.info(report)
         </ResultCollector>
         <hashTree/>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23-2交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="！！23-2交易大赛-批量查询已经完全关闭的持仓生命周期✅✅-23" enabled="false">
         <stringProp name="TestPlan.comments">仅修改本线程组。按“交易大赛-批量查询已经完全关闭的持仓生命周期-granularity-deal.csv”执行：shujuku=1 聚合全部数据库模式账号，一次请求 /v1/positions/history/query，并将 MT4 已关闭交易及 MT5 已关闭 Position 的 Deal 聚合结果逐字段与 API 对比；shujuku=0 按当前 CSV 行进行 CSV/API 校验。响应结构、21 个历史生命周期字段、空值和名义价值语义依据 mt-hub-openapi 7.html（1.0.1-beta1.60.3）。严格区分数据库字段不存在与字段值为空。完整结果集下，数据库正常查询到记录但接口未返回该条记录时列入失败明细；存在cursor时只校验当前页，避免把其他分页记录误判为接口遗漏。排序异常处理可通过competition_history_sort_violation_policy设置skip/fail，默认skip；不影响订单关联和逐字段对比。DB模式按实例分别查询MT4_1/MT4_2/MT4_3/MT5_1/MT5_1_TS1/MT5_1_TS2，MT5_TS2沿用TS2路由。路径可迁移：统一读取granularity-deal.csv；先自检加载一次，再按同一数据集计算业务循环次数；缺文件/空数据显式失败。支持competition_history_csv_file及competition_history_data_dir变量或-J参数。</stringProp>
         <intProp name="ThreadGroup.num_threads">1</intProp>
         <intProp name="ThreadGroup.ramp_time">1</intProp>
@@ -53040,7 +53160,7 @@ if (bad) {
                 <hashTree/>
               </hashTree>
             </hashTree>
-            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询完全关闭持仓生命周期-${competition_history_mode}-${competition_history_case_index_display}">
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="交易大赛-批量查询完全关闭持仓生命周期-${competition_history_mode}-${competition_history_case_index_display}" enabled="true">
               <intProp name="HTTPSampler.connect_timeout">300000</intProp>
               <intProp name="HTTPSampler.response_timeout">8000000</intProp>
               <stringProp name="HTTPSampler.domain">${middlewareip}</stringProp>
@@ -53803,7 +53923,7 @@ String finalReport=report.join(&apos;\n&apos;);publish(finalReport,failLines.isE
             </hashTree>
           </hashTree>
         </hashTree>
-        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查">
+        <JSR223Listener guiclass="TestBeanGUI" testclass="JSR223Listener" testname="23线程组事务执行摘要与空执行检查" enabled="true">
           <stringProp name="cacheKey">true</stringProp>
           <stringProp name="filename"></stringProp>
           <stringProp name="parameters"></stringProp>
@@ -53861,7 +53981,7 @@ log.info(report)
 </stringProp>
         </JSR223Listener>
         <hashTree/>
-        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树-23专用完整明细（服务器XML JTL）">
+        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="查看结果树-23专用完整明细（服务器XML JTL）" enabled="true">
           <boolProp name="ResultCollector.error_logging">false</boolProp>
           <objProp>
             <name>saveConfig</name>
@@ -53903,7 +54023,7 @@ log.info(report)
         </ResultCollector>
         <hashTree/>
       </hashTree>
-      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="聚合报告">
+      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="聚合报告" enabled="true">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>
