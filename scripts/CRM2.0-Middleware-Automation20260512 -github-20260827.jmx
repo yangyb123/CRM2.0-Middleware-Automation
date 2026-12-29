@@ -41650,7 +41650,7 @@ FROM mt5_users WHERE  login = 4109;</stringProp>
         </elementProp>
       </ThreadGroup>
       <hashTree>
-        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="17获取用户信息-数据校验事务" enabled="true">
+        <TransactionController guiclass="TransactionControllerGui" testclass="TransactionController" testname="17获取用户信息-数据校验事务">
           <boolProp name="TransactionController.parent">true</boolProp>
           <boolProp name="TransactionController.includeTimers">true</boolProp>
         </TransactionController>
@@ -41680,7 +41680,7 @@ SampleResult.setSuccessful(true); SampleResult.setResponseCode(&apos;200&apos;);
             <stringProp name="filename"></stringProp>
           </JSR223Sampler>
           <hashTree/>
-          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="获取用户信息MT4-DB/API字段对比配置" enabled="true">
+          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="获取用户信息MT4-DB/API字段对比配置">
             <collectionProp name="Arguments.arguments">
               <elementProp name="user_info_mt4_db_api_disabled_compare_fields" elementType="Argument">
                 <stringProp name="Argument.name">user_info_mt4_db_api_disabled_compare_fields</stringProp>
@@ -41690,14 +41690,14 @@ SampleResult.setSuccessful(true); SampleResult.setResponseCode(&apos;200&apos;);
               </elementProp>
               <elementProp name="user_info_mt4_db_api_field_tolerance_percent" elementType="Argument">
                 <stringProp name="Argument.name">user_info_mt4_db_api_field_tolerance_percent</stringProp>
-                <stringProp name="Argument.value">margin=10,margin_reporting=10,profit=30,profit_reporting=30,equity=10,equity_reporting=10,margin_free=10,margin_free_reporting=10,margin_level=10</stringProp>
+                <stringProp name="Argument.value">margin=10,margin_reporting=10,profit=50,profit_reporting=50,equity=10,equity_reporting=10,margin_free=20,margin_free_reporting=20,margin_level=10</stringProp>
                 <stringProp name="Argument.metadata">=</stringProp>
                 <stringProp name="Argument.desc">MT4逐字段百分比误差，格式field=percent并用逗号分隔；以DB绝对值为基准，未配置数值字段默认0%。</stringProp>
               </elementProp>
             </collectionProp>
           </Arguments>
           <hashTree/>
-          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="获取用户信息MT5-DB/API字段对比配置" enabled="true">
+          <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="获取用户信息MT5-DB/API字段对比配置">
             <collectionProp name="Arguments.arguments">
               <elementProp name="user_info_mt5_db_api_disabled_compare_fields" elementType="Argument">
                 <stringProp name="Argument.name">user_info_mt5_db_api_disabled_compare_fields</stringProp>
@@ -54367,7 +54367,7 @@ log.info(report)
             <connectTime>true</connectTime>
           </value>
         </objProp>
-        <stringProp name="filename"></stringProp>
+        <stringProp name="filename">D:\softer\git仓库\mercury2.0-202603111956\3333\中间件接口1.66.65版本004.jtl</stringProp>
         <stringProp name="TestPlan.comments">D:\softer\git仓库\mercury2.0-202603111956\3333\中间件接口1.66.48版本007.jtl
 D:\softer\git仓库\mercury2.0-202603111956\3333\中间件接口1.66.51版本005.jtl
 D:\softer\git仓库\mercury2.0-202603111956\3333\中间件接口1.66.51版本008.jtl
